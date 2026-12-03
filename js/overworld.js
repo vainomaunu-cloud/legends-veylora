@@ -3,6 +3,8 @@
 // H healing center (HOITOLA, 3x3 tiles)  D center door  P start  M big glowing mushroom
 // X exit to another map (see `warps`)
 const CENTER_NAME = 'HOITOLA';
+const PROF_NAME = 'PROFESSORI KOIVU';   // LEGENDS OLYMPOS: gives you your first creature in the LABORATORIO
+const STARTERS = ['deter', 'hephig', 'poscher'];   // the three LEGENDS OLYMPOS starters (grass, fire, water)
 const BALL_NAME = 'PYYDYSPALLO';
 const BALL_PRICE = 50;
 
@@ -406,12 +408,12 @@ const MAPS = {
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      'TTT..*....,.....*.....,..*.TTT',
-      'TT..,...*.....,....*.......TTT',
-      'TT.*..BB.....*.......BB..*..TT',
-      'TT...BBBB..,....*...BBBB.,..TT',
-      'TT.,..BB.....*.......BB.....TT',
-      'TT.....*...,.HHH,...*....*..TT',
+      'TTT..*....,.....*.....,LLLLTTT',
+      'TT..,...*.....,....*...LLLLTTT',
+      'TT.*..BB.....*.......BBLJLL.TT',
+      'TT...BBBB..,....*...BBBB=,..TT',
+      'TT.,..BB.....*.......BB.=...TT',
+      'TT.....*...,.HHH,...*...=*..TT',
       'TT..*.....*..HHH..*.....,...TT',
       'TT.,...,...S.HDH......*.....TT',
       'TT....*...*...=...,....*..,.TT',
@@ -425,8 +427,31 @@ const MAPS = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: {},
-    sign: 'OLYMPOKSEN NIITTY\nRuohoinen niitty LEGENDS OLYMPOKSEN maailmassa. Tästä seikkailusi alkaa! Keskellä niittyä on ' + CENTER_NAME + ': se parantaa otuksesi ja myy palloja.',
+    warps: { '24,4': { to: 'lab', x: 7, y: 8, dir: 'up' } },   // the LABORATORIO door
+    sign: 'OLYMPOKSEN NIITTY\nRuohoinen niitty LEGENDS OLYMPOKSEN maailmassa. Tästä seikkailusi alkaa! Keskellä niittyä on ' + CENTER_NAME + ': se parantaa otuksesi ja myy palloja. Koillisessa on ' + PROF_NAME + 'N LABORATORIO.',
+  },
+  // inside the LABORATORIO: PROFESSORI KOIVU gives you your first creature (DETER, HEPHIG or POSCHER)
+  // M lab machine  S whiteboard  V potted plant  G table with a PYYDYSPALLO (the three starters)
+  lab: {
+    name: 'LABORATORIO',
+    tiles: 'tilesLab', rustle: 'bushRustle', shade: '#2e3446', music: 'overworld', walls: true, miniBg: '#2e3446',
+    rows: [
+      'TTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTTT',
+      'TTMM.S.....V.MTT',
+      'TT............TT',
+      'TTV...GGG.....TT',
+      'TT............TT',
+      'TT.....==.....TT',
+      'TTV....==....VTT',
+      'TT.....==.....TT',
+      'TTTTTTT==TTTTTTT',
+      'TTTTTTTXTTTTTTTT',
+    ],
+    encounters: [],
+    npcs: ['professor'],
+    warps: { '7,10': { to: 'meadow', x: 24, y: 5, dir: 'down' } },
+    sign: 'LABORATORIO\nTaululle on kirjoitettu: DETER (ruoho), HEPHIG (tuli) ja POSCHER (vesi). Kaikki kehittyvät tasolla 11 ja uudelleen tasolla 22.',
   },
   // ~ water (fish here with F)  # bridge left-right  | bridge up-down  T palm
   // Q beach kiosk (3x2 tiles)  R kiosk counter (talk here)
@@ -489,6 +514,7 @@ for (const [id, m] of Object.entries(MAPS)) {
     if (ch === 'Q') m.kiosk = { x, y };    // ends at the top-left Q
     if (ch === 'W') m.wormhole = { x, y }; // ends at the top-left W
     if (ch === 'C') m.church = { x, y };   // ends at the top-left C
+    if (ch === 'L') m.lab = { x, y };      // ends at the top-left L
   }
   // houses: the top-left K of each 3x3 house block; roof colour (red, blue, green, orange, purple) in reading order
   m.houses = [];
@@ -517,7 +543,7 @@ for (const [id, m] of Object.entries(MAPS)) {
   }
 }
 
-const TILE_INDEX = { '.': 0, ',': 1, '=': 2, 'P': 2, 'X': 2, '*': 3, 'B': 6, 'M': 7, 'S': 9, 'H': 0, 'D': 0, '~': 13, '#': 15, '|': 16, 'Q': 2, 'R': 2, ':': 17, 'A': 0, 'E': 0, 'K': 0, 'O': 0, 'Y': 15, 'N': 0, 'W': 0, 'G': 13, 'C': 0 };
+const TILE_INDEX = { '.': 0, ',': 1, '=': 2, 'P': 2, 'X': 2, '*': 3, 'B': 6, 'M': 7, 'S': 9, 'H': 0, 'D': 0, '~': 13, '#': 15, '|': 16, 'Q': 2, 'R': 2, ':': 17, 'A': 0, 'E': 0, 'K': 0, 'O': 0, 'Y': 15, 'N': 0, 'W': 0, 'G': 13, 'C': 0, 'L': 0, 'J': 0, 'V': 3 };   // L laboratory (4x3, sprites/lab.png), J its door, V potted plant
 const WALL_FACE = 11, WALL_TOP = 12;   // maps with walls: true (REGI TEMPPELI) draw T as bricks
 // walls: 'space' (MADONREIKÄ) draws T as open space, with the rock edge (WALL_FACE) right below the floor
 const SHARD_TOTAL = 5;                 // REGI SHARDs to find (one per map with `shard`)
@@ -548,7 +574,7 @@ const TM_QUEST_COUNT = 5;
 const shopItem = key => (key === EMPTY_TM.key ? EMPTY_TM : ballType(key));
 const totalBalls = () => BALL_TYPES.reduce((n, b) => n + game[b.key], 0);
 const BUSH_FRONT = 10, TREE_A = 11, TREE_B = 12;
-const SOLID = new Set(['T', 'S', 'H', 'D', 'M', '~', 'Q', 'R', 'A', 'E', 'K', 'O', 'Y', 'N', 'W', 'G', 'C']);
+const SOLID = new Set(['T', 'S', 'H', 'D', 'M', '~', 'Q', 'R', 'A', 'E', 'K', 'O', 'Y', 'N', 'W', 'G', 'C', 'L', 'V']);
 const DIR_ROW = { down: 0, up: 1, left: 2, right: 3 };
 const WALK_SPEED = 1.5;        // pixels per frame (16 px tile = about 11 frames)
 const TREE_LIFT = 6;           // trees are drawn this many px up so the rows overlap
@@ -571,7 +597,8 @@ const MINI_COLORS_MAP = {
   temple: { '.': '#c89ad8', ',': '#c89ad8', '*': '#ff9cf2', '=': '#6a2a8e', 'X': '#6a2a8e', 'T': '#2e1248', 'A': '#8752b4', 'E': '#b48ad4', 'M': '#ff7ad8', 'S': '#5a3a78', 'W': '#c050f0' },
   space: { '.': '#4a4460', ',': '#4a4460', '*': '#38d8f0', '=': '#2a2440', 'T': '#0a0818', 'M': '#c050f0', 'S': '#7a7498', 'W': '#c050f0' },
   duo: { '.': '#7cd860', ',': '#7cd860', '*': '#7ad8ff', '=': '#e2c489', 'X': '#e2c489', 'T': '#0a0a26', 'B': '#3f9a44', 'M': '#c8a040', 'S': '#8a5a2c' },
-  meadow: { '.': '#86d85a', ',': '#86d85a', '*': '#a8e070' },
+  meadow: { '.': '#86d85a', ',': '#86d85a', '*': '#a8e070', 'L': '#4a6a9a', 'J': '#4a6a9a' },
+  lab: { '.': '#e8eaf0', ',': '#e8eaf0', '=': '#4a78c8', 'X': '#4a78c8', 'T': '#2e3446', 'M': '#9aa4b8', 'S': '#ffffff', 'V': '#3f9a44', 'G': '#a06a3c' },
   grave: { '.': '#4e5e4a', ',': '#4e5e4a', '*': '#ffc040', '=': '#6e6458', 'X': '#6e6458', 'T': '#232a22', 'B': '#6a5e4e', 'M': '#ffc040', 'S': '#4a3a2a', 'G': '#8c8c98', 'Y': '#2c2c34', 'C': '#8e8e9a' },
 };
 
@@ -695,6 +722,52 @@ const NPCS = {
       yield* textBox.say(`${N}: Ovi on nyt auki. Kiipeä kellotorniin, kun olet valmis. Parantele otuksesi ensin!`);
       game.bossQuest = true;
       saveGame.save(true);
+    },
+  },
+  // LEGENDS OLYMPOS: PROFESSORI KOIVU in the LABORATORIO gives you your first creature.
+  // The three starters wait in balls on the table; each is shiny 1 in 20 (rolled once and saved, so you can see it before choosing).
+  professor: {
+    sprite: 'professor',
+    pos: () => ({ x: 10, y: 4, dir: 'down' }),
+    *talk() {
+      const N = PROF_NAME;
+      if (game.starterChosen) {
+        const m = [...game.party, ...game.pc].find(x => SPECIES[x.species] && x.species === game.starterChosen) || null;
+        yield* textBox.say(`${N}: Miten ${m ? m.name : SPECIES[game.starterChosen].name} voi? Pidä siitä hyvää huolta!`);
+        yield* textBox.say(`${N}: Se kehittyy tasolla 11 ja uudelleen tasolla 22. ${CENTER_NAME} niityn keskellä parantaa otuksesi.`);
+        return;
+      }
+      if (!Array.isArray(game.labShinies) || game.labShinies.length !== 3) {
+        game.labShinies = STARTERS.map(id => Math.random() < SPECIES[id].shinyChance);
+        saveGame.save();
+      }
+      yield* textBox.say(`${N}: Tervetuloa LABORATORIOONI! Minä tutkin OLYMPOKSEN otuksia.`);
+      yield* textBox.say(`${N}: Pöydällä on kolme PYYDYSPALLOA. Jokaisessa on otus, joka kaipaa kumppania. Saat valita yhden niistä!`);
+      if (game.labShinies.some(Boolean)) yield* textBox.say(`${N}: Ja katso! Yksi niistä kimaltelee... Se on KIILTÄVÄ!`);
+      while (true) {
+        textBox.show('Kenet valitset? (DETER ruoho, HEPHIG tuli, POSCHER vesi)');
+        overworld.starterPreview = { pick: 0 };
+        const i = yield* menuBox.choose(STARTERS.map(id => SPECIES[id].name), 168, 36, 68);
+        if (i < 0) { overworld.starterPreview = null; yield* textBox.say(`${N}: Mieti rauhassa. Tule puhumaan, kun olet valmis.`); return; }
+        overworld.starterPreview = { pick: i, fixed: true };
+        const sp = SPECIES[STARTERS[i]], shiny = game.labShinies[i];
+        const acc = sp.name + (/[AEIOUYÄÖ]$/.test(sp.name) ? 'n' : 'in');   // DETERin, HEPHIGin, POSCHERin
+        textBox.show(`Valitsetko ${acc}${shiny ? ' (KIILTÄVÄ!)' : ''}?`);
+        const yes = yield* menuBox.choose(['KYLLÄ', 'EI'], 176, 78, 60);
+        if (yes !== 0) continue;
+        overworld.starterPreview = null;
+        const mon = makeMon(STARTERS[i], 5);
+        mon.shiny = shiny;
+        game.party.push(mon);
+        if (!game.caught.includes(mon.species)) game.caught.push(mon.species);
+        game.starterChosen = mon.species;
+        yield* flashScreen(2);
+        yield* textBox.say(`Sait ${acc}!${shiny ? ' Se on KIILTÄVÄ!' : ''}`);
+        yield* textBox.say(`${N}: Hieno valinta! ${sp.name} kehittyy tasolla 11 ja uudelleen tasolla 22.`);
+        yield* textBox.say(`${N}: ${CENTER_NAME} niityn keskellä parantaa otuksesi ja myy palloja. Onnea matkaan!`);
+        saveGame.save(true);
+        return;
+      }
     },
   },
   // side quest in VEYLORAN KYLÄ: bring five TYHJÄ TMs (25 coins each in the HOITOLA shop) and get the FALSE SWIPE TM
@@ -1295,6 +1368,7 @@ const overworld = {
       for (const h of m.houses) if (ty === h.y + 2) drawFrame(IMG.houses, h.style, 48, 48, h.x * TILE - camX, h.y * TILE - camY);
       for (const b of m.barns) if (ty === b.y + 2) ctx.drawImage(IMG.barn, b.x * TILE - camX, (b.y - 1) * TILE - camY);   // roof reaches one row up
       if (m.church && ty === m.church.y + 3) ctx.drawImage(IMG.church, m.church.x * TILE - camX, (m.church.y - 3) * TILE - camY);   // roof and steeple reach 3 rows up
+      if (m.lab && ty === m.lab.y + 2) ctx.drawImage(IMG.lab, m.lab.x * TILE - camX, m.lab.y * TILE - camY);   // LEGENDS OLYMPOS LABORATORIO
       for (const c of this.cows || []) {
         if (Math.floor((c.py + 8) / TILE) !== ty) continue;
         const walking = c.px !== c.tx * TILE || c.py !== c.ty * TILE;
@@ -1339,6 +1413,8 @@ const overworld = {
     if (!menuBox.active) this.drawMinimap(px, py);
 
     if (this.banner) this.drawBanner();
+    else if (game.world === 'olympos' && !game.starterChosen && !textBox.visible) this.drawMission();
+    if (this.starterPreview) this.drawStarterPreview();
     if (this.showWallet) {
       drawBox(4, 4, 92, 78);
       drawText(ctx, 'KOLIKOT', 10, 9); drawTextRight(ctx, String(game.coins), 90, 9);
@@ -1549,6 +1625,33 @@ const overworld = {
   },
 
   // area name that slides in from the top for a moment
+  // LEGENDS OLYMPOS: the first task, shown at the top until you have your starter
+  drawMission() {
+    const lines = wrapText(`MISSION: GO TO ${PROF_NAME.replace('PROFESSORI', 'PROFESSOR')}'S LAB TO GET YOUR STARTER`, 164);
+    const h = 8 + lines.length * 9;
+    drawBox(4, 4, 176, h);
+    lines.forEach((l, i) => drawText(ctx, l, 10, 8 + i * 9, i === 0 ? '#c07020' : '#283040'));
+  },
+
+  // the starter under the menu cursor in the LABORATORIO, big, with its type; a shiny one sparkles
+  drawStarterPreview() {
+    const s = this.starterPreview;
+    const i = !s.fixed && menuBox.active ? menuBox.active.index : s.pick;
+    const id = STARTERS[i], sp = SPECIES[id], shiny = Array.isArray(game.labShinies) && game.labShinies[i];
+    if (!sp) return;
+    const x = 8, y = 8, w = 104, h = 96;
+    drawBox(x, y, w, h);
+    const key = (shiny ? 'shiny_' : '') + sp.sprites.front, img = IMG[key];
+    const bob = Math.floor(this.t / 20) % 2;
+    if (img) ctx.drawImage(img, 0, 0, img.width, img.height, x + w / 2 - 24, y + 8 - bob, 48, 48);
+    drawTextCenter(ctx, sp.name, x + w / 2, y + 60, '#283040');
+    drawTextCenter(ctx, ['RUOHO', 'TULI', 'VESI'][i], x + w / 2, y + 70, ['#3f9a44', '#e06020', '#3a7ad0'][i]);
+    if (shiny) {
+      drawTextCenter(ctx, 'KIILTÄVÄ!', x + w / 2, y + 82, '#d0a000');
+      if (this.t % 40 < 20) drawText(ctx, '★', x + 10, y + 82, '#f4c020');
+    }
+  },
+
   drawBanner() {
     const b = this.banner, w = textWidth(b.text) * 2 + 24;
     const k = b.t < 15 ? b.t / 15 : b.t > 150 ? 1 - (b.t - 150) / 20 : 1;

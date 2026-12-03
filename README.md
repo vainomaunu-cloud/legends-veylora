@@ -7,11 +7,23 @@ Pieni vanhan ajan otuspeli. Kävelet metsässä, ja puskista voi hypätä villi 
 Kun peli avataan, valitaan ensin versio:
 
 - **LEGENDS VEYLORA**: tämä peli, kaikkine paikkoineen ja otuksineen.
-- **LEGENDS OLYMPOS**: oma maailmansa, jossa on samat säännöt ja tekniikat (taistelut, tallennus, reppu ja niin edelleen), mutta ei mitään VEYLORAN paikoista eikä otuksista. Aloitat ruohoiselta **OLYMPOKSEN NIITYLTÄ** ilman otuksia. OLYMPOKSEN otukset lisätään myöhemmin.
+- **LEGENDS OLYMPOS**: oma maailmansa, jossa on samat säännöt ja tekniikat (taistelut, tallennus, reppu ja niin edelleen), mutta ei mitään VEYLORAN paikoista eikä otuksista. Aloitat ruohoiselta **OLYMPOKSEN NIITYLTÄ** ilman otuksia ja saat aloitusotuksen laboratoriosta.
 
 OLYMPOKSEN kartta on 16x16-ruuduista, kuten VEYLORASSA. Ukkeli näyttää kreikkalaiselta: sillä on kiharat hiukset, laakeriseppele, valkoinen tunika kultaisella vyöllä ja sandaalit (`sprites/player_olympos.png`, samassa järjestyksessä kuin `player.png`). OLYMPOKSEN otusten kuvat tehdään 48x48-kokoisina.
 
 Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siellä voi parantaa otukset, ostaa palloja ja käyttää PC:tä, ja sieltä löytyy myös KOKOELMA. KOKOELMASSA näkyvät vain OLYMPOKSEN otukset. TYHJIÄ TM:iä ei myydä, eikä SHINY CHARMia tai BEAST CHARMia jaeta, koska ne kuuluvat VEYLORAAN. Taistelussa 48x48-kuvat piirretään sellaisinaan, VEYLORAN 32x32-kuvat kaksinkertaisina.
+
+### PROFESSORI KOIVUN LABORATORIO (OLYMPOS)
+
+- Niityn koillisnurkassa on **LABORATORIO** (`sprites/lab.png`, sisälattia `sprites/tiles_lab.png`), ja sen sisällä on **PROFESSORI KOIVU** (`sprites/professor.png`).
+- Kunnes sinulla on aloitusotus, ruudun yläreunassa lukee: *MISSION: GO TO PROFESSOR KOIVU'S LAB TO GET YOUR STARTER*.
+- Professori antaa valita yhden kolmesta aloitusotuksesta (`STARTERS` tiedostossa `js/overworld.js`). Valikossa näkyy otuksen kuva, nimi ja tyyppi:
+  - **DETER** (RUOHO) → **DETEREM** → **DEMEDER**
+  - **HEPHIG** (TULI) → **HESTOS** → **HEPHISTOS**
+  - **POSCHER** (VESI) → **PODOSCHER** → **POSEIGON**
+- Jokainen aloitusotus on **KIILTÄVÄ** todennäköisyydellä 1/20. Arpa heitetään, kun puhut professorille ensimmäisen kerran, ja se tallentuu. Kiiltävän otuksen kohdalla näkyy valikossa "KIILTÄVÄ!" ja vilkkuva ★.
+- Aloitusotus on tasolla 5. Se kehittyy **tasolla 11** ja toisen kerran **tasolla 22**.
+- Kaikilla OLYMPOKSEN otuksilla on kiiltävät kuvat (`sprites/shiny_<nimi>*.png`). Aloitusotuksia ei löydy luonnosta.
 
 Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
 

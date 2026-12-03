@@ -416,7 +416,30 @@ const SPECIES = {
     evolveOnly: true,   // not in the KOKOELMA list and not needed for the SHINY CHARM
     sprites: { front: 'quackobra', blink: 'quackobraBlink', hurt: 'quackobraHurt', attack: 'quackobraAttack', back: 'quackobraBack', backAttack: 'quackobraBackAttack' },
   },
+  // ---------- LEGENDS OLYMPOS (world: 'olympos'): the three starters from the LABORATORIO, 48x48 pictures ----------
+  // you choose one; it is shiny 1 in 20; each evolves at level 11 and again at 22
+  deter: olymposMon('DETER', 'deter', { hp: 50, atk: 50, def: 55, spa: 60, spd: 55, spe: 45 }, ['tackle', 'gigadrain', 'sleeppowder'], 1, 'deterem'),
+  deterem: olymposMon('DETEREM', 'deterem', { hp: 65, atk: 65, def: 70, spa: 80, spd: 70, spe: 55 }, ['energyball', 'tackle', 'gigadrain', 'sleeppowder'], 2, 'demeder'),
+  demeder: olymposMon('DEMEDER', 'demeder', { hp: 85, atk: 80, def: 90, spa: 105, spd: 90, spe: 65 }, ['energyball', 'tackle', 'gigadrain', 'sleeppowder'], 3),
+  hephig: olymposMon('HEPHIG', 'hephig', { hp: 45, atk: 55, def: 45, spa: 65, spd: 50, spe: 65 }, ['tackle', 'firespin', 'flamethrower'], 1, 'hestos'),
+  hestos: olymposMon('HESTOS', 'hestos', { hp: 60, atk: 75, def: 60, spa: 85, spd: 60, spe: 75 }, ['firepunch', 'tackle', 'firespin', 'flamethrower'], 2, 'hephistos'),
+  hephistos: olymposMon('HEPHISTOS', 'hephistos', { hp: 80, atk: 100, def: 75, spa: 105, spd: 75, spe: 85 }, ['firepunch', 'tackle', 'firespin', 'flamethrower'], 3),
+  poscher: olymposMon('POSCHER', 'poscher', { hp: 55, atk: 50, def: 55, spa: 60, spd: 55, spe: 50 }, ['tackle', 'tealbeam', 'mudshot'], 1, 'podoscher'),
+  podoscher: olymposMon('PODOSCHER', 'podoscher', { hp: 70, atk: 65, def: 70, spa: 80, spd: 70, spe: 65 }, ['wavecrash', 'tackle', 'tealbeam', 'mudshot'], 2, 'poseigon'),
+  poseigon: olymposMon('POSEIGON', 'poseigon', { hp: 90, atk: 85, def: 85, spa: 105, spd: 85, spe: 75 }, ['wavecrash', 'tackle', 'tealbeam', 'mudshot'], 3),
 };
+
+// a LEGENDS OLYMPOS starter-line creature: only from the LABORATORIO (stage 1) or by evolving (stages 2 and 3)
+function olymposMon(name, key, base, moves, stage, evolveTo) {
+  const sp = {
+    name, base, moves, world: 'olympos', starter: stage === 1,
+    xpYield: [65, 140, 220][stage - 1], coins: 0, catchRate: 0, feetY: 0,
+    shinyChance: 1 / 20,
+    sprites: { front: key, blink: key + 'Blink', hurt: key + 'Hurt', attack: key + 'Attack', back: key + 'Back', backAttack: key + 'BackAttack' },
+  };
+  if (evolveTo) { sp.evolveAt = stage === 1 ? 11 : 22; sp.evolveTo = evolveTo; }
+  return sp;
+}
 
 const MOVES = {
   thunderbolt: { id: 'thunderbolt', name: 'THUNDERBOLT', power: 90, acc: 100, pp: 10, special: true, paralyze: 0.1, anim: 'thunder' },

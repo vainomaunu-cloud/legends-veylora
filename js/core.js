@@ -83,6 +83,9 @@ const SPRITES = {
   moiBackAttack: 'sprites/moi_back_attack.png',
   player: 'sprites/player.png',           // 16x16 frames, 3 cols x 4 rows (down, up, left, right)
   playerOlympos: 'sprites/player_olympos.png', // LEGENDS OLYMPOS player (Greek look), same layout as player.png
+  professor: 'sprites/professor.png',     // PROFESSORI KOIVU (LEGENDS OLYMPOS LABORATORIO), same layout as player.png
+  lab: 'sprites/lab.png',                 // 64x48 LABORATORIO building on the OLYMPOS meadow
+  tilesLab: 'sprites/tiles_lab.png',      // LABORATORIO inside tiles (floor, mat, plant, machines, whiteboard, walls, table with a ball)
   trainerBack: 'sprites/trainer_back.png',// 32x32
   tiles: 'sprites/tiles.png',             // 16x16 tiles in one row
   bushRustle: 'sprites/bush_rustle.png',  // 3 frames 16x16
@@ -128,6 +131,18 @@ for (const k of ['psistiel', 'algish', 'serpenalge', 'moonorg', 'binchulin', 'ov
   SPRITES[k] = k + '.png';
   for (const [suffix, name] of [['Blink', 'blink'], ['Hurt', 'hurt'], ['Attack', 'attack'], ['Back', 'back'], ['BackAttack', 'back_attack']]) {
     SPRITES[k + suffix] = `sprites/${k}_${name}.png`;
+  }
+}
+
+// LEGENDS OLYMPOS starters (48x48): clean copies of your "<name> olympos.png" drawings + frames, normal and shiny,
+// all in sprites/: <name>.png, <name>_blink.png ... and shiny_<name>.png, shiny_<name>_blink.png ...
+const OLYMPOS_MONS = ['deter', 'deterem', 'demeder', 'hephig', 'hestos', 'hephistos', 'poscher', 'podoscher', 'poseigon'];
+for (const k of OLYMPOS_MONS) {
+  for (const pre of ['', 'shiny_']) {
+    SPRITES[pre + k] = `sprites/${pre}${k}.png`;
+    for (const [suffix, name] of [['Blink', 'blink'], ['Hurt', 'hurt'], ['Attack', 'attack'], ['Back', 'back'], ['BackAttack', 'back_attack']]) {
+      SPRITES[pre + k + suffix] = `sprites/${pre}${k}_${name}.png`;
+    }
   }
 }
 

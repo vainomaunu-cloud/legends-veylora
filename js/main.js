@@ -21,6 +21,8 @@ const game = {
   bossQuest: false,     // the KIRKKOHERRA told you about the MEGA GRAVENDER: the church door is open
   megaBossBeaten: false, // MEGA GRAVENDER beaten in the church tower
   megaNextAt: 0,        // time (ms) when your GRAVENDER can mega evolve again (once every 3 days)
+  starterChosen: null,  // LEGENDS OLYMPOS: the starter you took from PROFESSORI KOIVU (null: the MISSION is still on)
+  labShinies: null,     // LEGENDS OLYMPOS: which of the three starters are shiny (rolled once, 1 in 20 each)
   runner: new Runner(), // transitions
   fade: 0, wipe: 0, white: 0, t: 0,
 };
@@ -92,7 +94,7 @@ function newGame(name = saveGame.defaultName()) {
   }
   game.coins = 0; game.balls = 0; game.greatBalls = 0; game.ultraBalls = 0; game.masterBalls = 0;
   game.caught = []; game.shinyCharm = false; game.beastCharm = false; game.pc = [];
-  game.regisCaught = []; game.shards = []; game.shardsGiven = false; game.emptyTMs = 0; game.falseSwipeTM = false; game.bossQuest = false; game.megaBossBeaten = false; game.megaNextAt = 0;
+  game.regisCaught = []; game.shards = []; game.shardsGiven = false; game.emptyTMs = 0; game.falseSwipeTM = false; game.bossQuest = false; game.megaBossBeaten = false; game.megaNextAt = 0; game.starterChosen = null; game.labShinies = null;
   overworld.init();
   startGame();
 }
@@ -121,7 +123,7 @@ function startGame() {
     game.locked = false;
     saveGame.save();
     const starter = game.party[0];
-    if (game.world === 'olympos') overworld.say('Tervetuloa LEGENDS OLYMPOKSEEN! Seikkailusi alkaa ruohoiselta niityltä.');
+    if (game.world === 'olympos') overworld.say(`Tervetuloa LEGENDS OLYMPOKSEEN! Seikkailusi alkaa ruohoiselta niityltä. Mene ensin ${PROF_NAME}N LABORATORIOON niityn koillisnurkkaan, niin saat ensimmäisen otuksesi!`);
     else overworld.say(`Tervetuloa Puskametsään! Kumppanisi on DUCKONDA.` +
       (starter.shiny ? ' Vau, se on KIILTÄVÄ! Sellainen on vain joka kymmenennellä.' : '') +
       ` Kävele puskissa, niin villejä otuksia hyppää esiin. Voitoista saa kolikoita, ja ${CENTER_NAME}sta voi ostaa palloja otusten nappaamiseen.`);
