@@ -398,6 +398,36 @@ const MAPS = {
     warps: { '0,11': { to: 'space', x: 38, y: 16, dir: 'left' } },
     sign: 'DUO LANDS\nKirkas niitty puskineen tähtitaivaan alla. Puskissa asuu DOSOLOja, ja harvemmin PSYDUOja, CANDYOja ja eri pallomuotoisia BALDUOja. Tähdenlentoja näkee täällä usein. Länteen: MADONREIKÄ.',
   },
+  // LEGENDS OLYMPOS: a different world with its own saves. You start here on a grassy meadow; nothing from VEYLORA is here.
+  meadow: {
+    name: 'OLYMPOKSEN NIITTY',
+    tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#24682e', music: 'overworld', zoom: 2,   // 32x32 tiles, drawn zoomed 2x
+    encounters: [],   // no creatures here yet: none of VEYLORA's creatures live in OLYMPOS
+    rows: [
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTT..*....,.....*.....,..*.TTT',
+      'TT..,...*.....,....*.......TTT',
+      'TT.*..BB.....*.......BB..*..TT',
+      'TT...BBBB..,....*...BBBB.,..TT',
+      'TT.,..BB.....*.......BB.....TT',
+      'TT.....*...,....,...*....*..TT',
+      'TT..*.....*.......*.....,...TT',
+      'TT.,...,.....S.,......*.....TT',
+      'TT....*...*..P....,....*..,.TT',
+      'TT..,.....,.......*.........TT',
+      'TT.*...*.......*.......,..*.TT',
+      'TT....BB...,.......*...BB...TT',
+      'TT.,.BBBB..*...,......BBBB..TT',
+      'TT....BB.......*..,....BB.*.TT',
+      'TTT.*....,..*......*.......TTT',
+      'TTT...,.......,..*...,.*...TTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    warps: {},
+    sign: 'OLYMPOKSEN NIITTY\nRuohoinen niitty LEGENDS OLYMPOKSEN maailmassa. Tästä seikkailusi alkaa!',
+  },
   // ~ water (fish here with F)  # bridge left-right  | bridge up-down  T palm
   // Q beach kiosk (3x2 tiles)  R kiosk counter (talk here)
   sea: {
@@ -541,6 +571,7 @@ const MINI_COLORS_MAP = {
   temple: { '.': '#c89ad8', ',': '#c89ad8', '*': '#ff9cf2', '=': '#6a2a8e', 'X': '#6a2a8e', 'T': '#2e1248', 'A': '#8752b4', 'E': '#b48ad4', 'M': '#ff7ad8', 'S': '#5a3a78', 'W': '#c050f0' },
   space: { '.': '#4a4460', ',': '#4a4460', '*': '#38d8f0', '=': '#2a2440', 'T': '#0a0818', 'M': '#c050f0', 'S': '#7a7498', 'W': '#c050f0' },
   duo: { '.': '#7cd860', ',': '#7cd860', '*': '#7ad8ff', '=': '#e2c489', 'X': '#e2c489', 'T': '#0a0a26', 'B': '#3f9a44', 'M': '#c8a040', 'S': '#8a5a2c' },
+  meadow: { '.': '#86d85a', ',': '#86d85a', '*': '#a8e070' },
   grave: { '.': '#4e5e4a', ',': '#4e5e4a', '*': '#ffc040', '=': '#6e6458', 'X': '#6e6458', 'T': '#232a22', 'B': '#6a5e4e', 'M': '#ffc040', 'S': '#4a3a2a', 'G': '#8c8c98', 'Y': '#2c2c34', 'C': '#8e8e9a' },
 };
 
@@ -588,6 +619,9 @@ function rollEncounter(list) {
   for (const e of list) { if (r < e.chance) return e.species; r -= e.chance; }
   return null;
 }
+
+// the map a new game starts on (and where a broken save goes back to): each version has its own world
+const startMapId = () => (game.world === 'olympos' ? 'meadow' : 'forest');
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lead = () => game.party.find(m => m.hp > 0) || game.party[0];
@@ -706,7 +740,7 @@ const overworld = {
   banner: null,
 
   init() {
-    this.map = MAPS.forest;
+    this.map = MAPS[startMapId()];
     const s = this.map.spawn;
     this.player = { tx: s.x, ty: s.y, dir: 'up', moving: false, offset: 0, steps: 0, turnDelay: 0, justWalked: false };
   },
@@ -860,6 +894,7 @@ const overworld = {
 
   // after losing a battle: wake up at the center door
   respawnAtCenter() {
+    if (game.world === 'olympos') { const s = MAPS.meadow.spawn; this.enterMap('meadow', s.x, s.y, 'down'); this.banner = null; return; }
     const d = MAPS.forest.door;
     this.enterMap('forest', d.x, d.y + 1, 'up');
     this.banner = null;
@@ -1178,12 +1213,16 @@ const overworld = {
 
   draw() {
     const m = this.map, p = this.player, tiles = IMG[m.tiles];
+    // LEGENDS OLYMPOS is drawn zoomed 2x with 32x32 pictures (drawFrame reads them at their own size), so every picture pixel is one screen pixel
+    const zoom = m.zoom || 1, VW = W / zoom, VH = H / zoom;
     const px = p.tx * TILE + (p.moving ? DIRS[p.dir][0] * p.offset : 0);
     const py = p.ty * TILE + (p.moving ? DIRS[p.dir][1] * p.offset : 0);
-    const camX = Math.round(clamp(px + 8 - W / 2, 0, m.w * TILE - W));
-    const camY = Math.round(clamp(py + 8 - H / 2, 0, m.h * TILE - H));
+    const camX = Math.round(clamp(px + 8 - VW / 2, 0, m.w * TILE - VW));
+    const camY = Math.round(clamp(py + 8 - VH / 2, 0, m.h * TILE - VH));
     const x0 = Math.floor(camX / TILE), y0 = Math.floor(camY / TILE);
-    const y1 = y0 + Math.ceil(H / TILE) + 1, x1 = x0 + Math.ceil(W / TILE);
+    const y1 = y0 + Math.ceil(VH / TILE) + 1, x1 = x0 + Math.ceil(VW / TILE);
+    ctx.save();
+    if (zoom !== 1) ctx.scale(zoom, zoom);
 
     // ground layer
     for (let ty = y0; ty <= y1; ty++) {
@@ -1234,7 +1273,7 @@ const overworld = {
     for (let ty = y0 - 1; ty <= y1 + 1; ty++) {
       if (ty < 0 || ty >= m.h) continue;
       for (const x of m.treeRows[ty]) {
-        if (x - camX < -16 || x - camX > W) continue;
+        if (x - camX < -16 || x - camX > VW) continue;
         const v = ((x >> 3) * 7 + ty * 3) % 3 === 0 ? TREE_B : TREE_A;
         drawFrame(tiles, v, 16, 16, x - camX, ty * TILE - TREE_LIFT - camY);
         if (this.birds && x % TILE === 0 && this.birds.has(`${x / TILE},${ty}`)) {   // HUMMIRD perched on the palm
@@ -1288,6 +1327,7 @@ const overworld = {
     }
     if (this.fishing) this.drawFishing(px - camX, py - camY, camX, camY);
     this.drawExitArrows(camX, camY);
+    ctx.restore();
 
     if (m.glow) this.drawGlow();
     if (m.sparkle) this.drawGlow(['#ff9cf2', '#ffe0fa'], 0);
@@ -1557,7 +1597,8 @@ const overworld = {
       drawFrame(IMG.player, DIR_ROW[p.dir] * 3, 16, 16, sx, mid - 17);
       return;
     }
-    drawFrame(IMG.player, DIR_ROW[p.dir] * 3 + col, 16, 16, sx, sy - 4);
+    // LEGENDS OLYMPOS: the 32x32 player (shown pixel for pixel because OLYMPOS is drawn zoomed 2x)
+    drawFrame(game.world === 'olympos' ? IMG.playerOlympos : IMG.player, DIR_ROW[p.dir] * 3 + col, 16, 16, sx, sy - 4);
     // front leaves of the bush the player stands in
     const px = sx + camX, py = sy + camY;
     const cover = (p.moving && (p.dir === 'left' || p.dir === 'right'))

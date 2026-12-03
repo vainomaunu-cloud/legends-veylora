@@ -593,6 +593,8 @@ const charmSpecies = () => catchableSpecies().filter(id => !SPECIES[id].legendar
 const beastCharmSpecies = () => catchableSpecies().filter(id => SPECIES[id].ultra);
 const FIRE = ['#fff06a', '#ffb43d', '#ff7a2a', '#dd3d3d'];
 // shiny creatures use the 'shiny_' version of every sprite
+// size on screen of a creature picture: 32x32 ones are drawn twice as big, bigger ones (48x48 in LEGENDS OLYMPOS) as they are
+const monSize = img => (img.height <= 32 ? img.height * 2 : img.height);
 const spriteKey = (mon, key) => (mon.shiny && IMG['shiny_' + key] ? 'shiny_' + key : key);
 // a species can only be shiny when its "kiiltävä ..." picture is in the game
 const hasShinyArt = id => !!IMG['shiny_' + SPECIES[id].sprites.front];
@@ -2551,11 +2553,12 @@ const battle = {
     else if (front && v.blink > 0) key = spr.blink;
     key = spriteKey(front ? this.foe : this.me, key);
     const bob = v.pose === 'idle' && v.scale === 1 && Math.floor((this.t + (front ? 0 : 16)) / 32) % 2 ? 1 : 0;
-    const size = Math.round(64 * v.scale);
+    const img = IMG[key], src = img.height;   // VEYLORA creatures are 32x32 (drawn 2x), LEGENDS OLYMPOS creatures 48x48 (drawn as they are)
+    const size = Math.round(monSize(img) * v.scale);
     const x = v.x + v.dx + (64 - size) / 2;
     const y = v.y + v.dy + (64 - size) + bob + v.sink + (sp.feetY || 0);
     if (v.sink) { ctx.save(); ctx.beginPath(); ctx.rect(v.x - 16, 0, 96, v.y + 62); ctx.clip(); }
-    ctx.drawImage(v.white ? makeWhite(key) : IMG[key], 0, 0, 32, 32, Math.round(x), Math.round(y), size, size);
+    ctx.drawImage(v.white ? makeWhite(key) : img, 0, 0, src, src, Math.round(x), Math.round(y), size, size);
     if (v.sink) ctx.restore();
   },
 
@@ -2664,7 +2667,8 @@ const battle = {
     this.drawGlints();
     if (this.evo) {
       const img = this.evo.white ? makeWhite(this.evo.key) : IMG[this.evo.key];
-      ctx.drawImage(img, 0, 0, 32, 32, W / 2 - 32, 30, 64, 64);
+      const s = monSize(img), src = img.height;
+      ctx.drawImage(img, 0, 0, src, src, Math.round(W / 2 - s / 2), 30 + 64 - s, s, s);
     }
     ctx.restore();
     this.drawInfo();

@@ -90,7 +90,9 @@ const inventory = {
     const statusName = { par: 'Halvaantunut', psn: 'Myrkytetty', brn: 'Palovamma', slp: 'Nukkuu' };
     let team;
     if (!game.party.length) {
-      team = '<p class="invNote">Aloita tai jatka peliä nähdäksesi tiimisi.</p>';
+      team = game.view !== 'title' && game.world === 'olympos'
+        ? '<p class="invNote">Sinulla ei ole vielä otuksia.</p>'
+        : '<p class="invNote">Aloita tai jatka peliä nähdäksesi tiimisi.</p>';
     } else {
       team = game.party.map((m, i) => {
         const sp = SPECIES[m.species];

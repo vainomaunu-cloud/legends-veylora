@@ -2,6 +2,17 @@
 
 Pieni vanhan ajan otuspeli. Kävelet metsässä, ja puskista voi hypätä villi otus. Aloitat tuliotus **DUCKONDAlla**, jota ei saa mistään muualta. Taistelut ovat vuoropohjaisia. Voitoista saa kolikoita, joilla **HOITOLASTA** ostetaan **PYYDYSPALLOJA** otusten nappaamiseen.
 
+## Versiot: LEGENDS VEYLORA ja LEGENDS OLYMPOS
+
+Kun peli avataan, valitaan ensin versio:
+
+- **LEGENDS VEYLORA**: tämä peli, kaikkine paikkoineen ja otuksineen.
+- **LEGENDS OLYMPOS**: oma maailmansa, jossa on samat säännöt ja tekniikat (taistelut, tallennus, reppu ja niin edelleen), mutta ei mitään VEYLORAN paikoista eikä otuksista. Aloitat ruohoiselta **OLYMPOKSEN NIITYLTÄ** ilman otuksia. OLYMPOKSEN otukset lisätään myöhemmin.
+
+OLYMPOKSEN grafiikka on tarkempaa. Maaruudut ovat 32x32 pikseliä (`sprites/tiles_olympos.png` ja `sprites/bush_rustle_olympos.png`, samassa järjestyksessä kuin `tiles.png`). Ukkeli on 32x32 (`sprites/player_olympos.png`, samassa järjestyksessä kuin `player.png`). OLYMPOS piirretään 2x zoomilla, joten jokainen kuvan pikseli näkyy yhtenä ruudun pikselinä. OLYMPOKSEN otusten kuvat tehdään 48x48-kokoisina. Taistelussa 48x48-kuvat piirretään sellaisinaan, VEYLORAN 32x32-kuvat kaksinkertaisina.
+
+Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
+
 ## Otukset
 
 | Laji | Vaihe | Sprite | Liikkeet | Puskasta / askel | Voitosta | Nappausvaikeus |

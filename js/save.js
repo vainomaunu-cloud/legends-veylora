@@ -4,10 +4,14 @@
 // There can be many games, each with its own name; UUSI PELI never removes the old ones.
 const SAVE_KEY = 'veylora-save-v1';        // the old single save: moved into the list on first load
 const SLOTS_KEY = 'veylora-slots-v1';      // list of games: [{ id, name, time }]
-const slotKey = id => 'veylora-slot-' + id;
+// LEGENDS OLYMPOS keeps its games apart from VEYLORA's (chosen on the title screen: game.world)
+const OLYMPOS_SLOTS_KEY = 'olympos-slots-v1';
+const slotsKey = () => (game.world === 'olympos' ? OLYMPOS_SLOTS_KEY : SLOTS_KEY);
+const slotKey = id => (game.world === 'olympos' ? 'olympos-slot-' : 'veylora-slot-') + id;
 const NAME_MAX = 12;
 
-const validSave = d => (d && d.v === 1 && Array.isArray(d.party) && d.party.length ? d : null);
+// an OLYMPOS game can be saved before you have any creatures (there are none there yet)
+const validSave = d => (d && d.v === 1 && Array.isArray(d.party) && (d.party.length || d.world === 'olympos') ? d : null);
 
 const saveGame = {
   flash: 0,          // frames to show "TALLENNETTU"
@@ -15,9 +19,9 @@ const saveGame = {
   slotName: '',
 
   slots() {
-    try { const l = JSON.parse(localStorage.getItem(SLOTS_KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+    try { const l = JSON.parse(localStorage.getItem(slotsKey())); return Array.isArray(l) ? l : []; } catch (e) { return []; }
   },
-  writeSlots(l) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(l)); } catch (e) { /* storage blocked */ } },
+  writeSlots(l) { try { localStorage.setItem(slotsKey(), JSON.stringify(l)); } catch (e) { /* storage blocked */ } },
 
   // the save from before there were several games becomes "PELI 1"
   migrate() {
@@ -77,7 +81,7 @@ const saveGame = {
   },
 
   // only while walking around: never in the middle of a battle or a transition
-  canSave() { return game.view === 'overworld' && !game.locked && game.party.length > 0; },
+  canSave() { return game.view === 'overworld' && !game.locked && (game.party.length > 0 || game.world === 'olympos'); },
 
   save(show = false) {
     if (!this.canSave() || !this.slotId) return false;
@@ -87,7 +91,7 @@ const saveGame = {
       moves: m.moves.map(x => ({ id: x.id, left: x.left })),
     });
     const d = {
-      v: 1, time: Date.now(),
+      v: 1, time: Date.now(), world: game.world,
       party: game.party.map(pack),
       pc: game.pc.map(pack),
       coins: game.coins, balls: game.balls, greatBalls: game.greatBalls, ultraBalls: game.ultraBalls, masterBalls: game.masterBalls,
@@ -110,7 +114,7 @@ const saveGame = {
   apply(d) {
     const party = d.party.map(restoreMon).filter(Boolean);
     game.pc = (Array.isArray(d.pc) ? d.pc : []).map(restoreMon).filter(Boolean);
-    if (!party.length) return false;
+    if (!party.length && game.world !== 'olympos') return false;
     game.party = party;
     game.coins = Math.max(0, d.coins | 0);
     game.balls = Math.max(0, d.balls | 0);
@@ -132,12 +136,13 @@ const saveGame = {
     game.bossQuest = !!d.bossQuest;
     game.megaBossBeaten = !!d.megaBossBeaten;
     game.megaNextAt = +d.megaNextAt || 0;
-    const map = MAPS[d.map] ? d.map : 'forest';
+    const start = startMapId();
+    const map = MAPS[d.map] && (MAPS[d.map] === MAPS.meadow) === (start === 'meadow') ? d.map : start;
     const m = MAPS[map];
     let x = d.x | 0, y = d.y | 0;
     if (x < 0 || y < 0 || x >= m.w || y >= m.h || SOLID.has(m.rows[y][x]) || m.warps[`${x},${y}`]) {
-      ({ x, y } = MAPS.forest.spawn);   // a bad spot (map was edited): back to the start
-      overworld.enterMap('forest', x, y, 'up');
+      ({ x, y } = MAPS[start].spawn);   // a bad spot (map was edited): back to the start
+      overworld.enterMap(start, x, y, 'up');
     } else {
       overworld.enterMap(map, x, y, DIRS[d.dir] ? d.dir : 'down');
     }
@@ -147,6 +152,7 @@ const saveGame = {
   // short text for the title screen, e.g. "DUCKONDA LV7 · 3 OTUSTA"
   summary(d) {
     const lead = d.party[0];
+    if (!lead) return 'EI VIELÄ OTUKSIA';
     const sp = SPECIES[lead.species];
     return `${sp ? sp.name : '?'}${lead.shiny ? '★' : ''} LV${lead.level}  ${d.party.length} ${d.party.length === 1 ? 'OTUS' : 'OTUSTA'}`;
   },
@@ -180,7 +186,7 @@ function showSaveMsg(text, bad = false) {
   if (!btn) return;
   btn.addEventListener('click', () => {
     btn.blur();   // so Space / Enter keep controlling the game, not the button
-    if (game.view === 'title' || !game.party.length) { showSaveMsg('Aloita tai jatka peliä ensin.', true); return; }
+    if (game.view === 'title' || (!game.party.length && game.world !== 'olympos')) { showSaveMsg('Aloita tai jatka peliä ensin.', true); return; }
     if (game.view === 'battle') { showSaveMsg('Taistelun aikana ei voi tallentaa. Peli tallentuu taistelun jälkeen.', true); return; }
     if (game.locked) { showSaveMsg('Odota hetki ja yritä uudelleen.', true); return; }
     if (!saveGame.save(true)) showSaveMsg('Tallennus ei onnistunut (selain estää tallennuksen?).', true);

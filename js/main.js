@@ -1,6 +1,7 @@
 // ---------- Game: scenes, transitions, main loop ----------
 const game = {
   view: 'loading',      // what is drawn & updated: title | overworld | battle
+  world: 'veylora',     // which version is played: 'veylora' (LEGENDS VEYLORA) or 'olympos' (LEGENDS OLYMPOS, its own saves and maps)
   locked: false,        // true while a transition plays
   party: [],            // the player's team (max 6), first one leads
   coins: 0,
@@ -83,9 +84,12 @@ function endBattle(result) {
 // older games stay saved; this one gets its own name in the list
 function newGame(name = saveGame.defaultName()) {
   saveGame.create(name);
-  const starter = makeMon('duckonda', 5);
-  starter.shiny = Math.random() < SPECIES.duckonda.shinyChance;
-  game.party = [starter];
+  if (game.world === 'olympos') game.party = [];   // OLYMPOS has none of VEYLORA's things: no DUCKONDA either
+  else {
+    const starter = makeMon('duckonda', 5);
+    starter.shiny = Math.random() < SPECIES.duckonda.shinyChance;
+    game.party = [starter];
+  }
   game.coins = 0; game.balls = 0; game.greatBalls = 0; game.ultraBalls = 0; game.masterBalls = 0;
   game.caught = []; game.shinyCharm = false; game.beastCharm = false; game.pc = [];
   game.regisCaught = []; game.shards = []; game.shardsGiven = false; game.emptyTMs = 0; game.falseSwipeTM = false; game.bossQuest = false; game.megaBossBeaten = false; game.megaNextAt = 0;
@@ -117,7 +121,8 @@ function startGame() {
     game.locked = false;
     saveGame.save();
     const starter = game.party[0];
-    overworld.say(`Tervetuloa Puskametsään! Kumppanisi on DUCKONDA.` +
+    if (game.world === 'olympos') overworld.say('Tervetuloa LEGENDS OLYMPOKSEEN! Seikkailusi alkaa ruohoiselta niityltä.');
+    else overworld.say(`Tervetuloa Puskametsään! Kumppanisi on DUCKONDA.` +
       (starter.shiny ? ' Vau, se on KIILTÄVÄ! Sellainen on vain joka kymmenennellä.' : '') +
       ` Kävele puskissa, niin villejä otuksia hyppää esiin. Voitoista saa kolikoita, ja ${CENTER_NAME}sta voi ostaa palloja otusten nappaamiseen.`);
     yield* tween(20, k => { game.fade = 1 - k; });
@@ -137,7 +142,13 @@ const title = {
   index: 0,          // main menu / slot menu / delete cursor
   pick: 0,           // selected game in the list
   games: [],
-  enter() { this.refresh(); this.mode = 'main'; this.index = 0; this.pick = 0; },
+  // first the version is chosen ('world' mode): LEGENDS VEYLORA or LEGENDS OLYMPOS, each with its own saved games
+  enter() { this.mode = 'world'; this.index = game.world === 'olympos' ? 1 : 0; this.pick = 0; this.games = []; },
+  chooseWorld(world) {
+    game.world = world;
+    overworld.init();   // the start map of that world
+    this.refresh(); this.mode = 'main'; this.index = 0; this.pick = 0;
+  },
   refresh() {
     this.games = saveGame.list();
     if (this.pick >= this.games.length) this.pick = Math.max(0, this.games.length - 1);
@@ -151,7 +162,13 @@ const title = {
   update() {
     const m = this.mode, g = this.games[this.pick];
     if (m === 'naming') return;
+    if (m === 'world') {
+      if (take('up') || take('down')) this.index ^= 1;
+      if (take('a')) this.chooseWorld(this.index === 1 ? 'olympos' : 'veylora');
+      return;
+    }
     if (m === 'main') {
+      if (take('b')) { this.enter(); return; }   // back to choosing the version
       if (!this.games.length) { if (take('a')) this.startNew(); return; }
       if (take('up') || take('down')) this.index ^= 1;
       if (take('a')) {
@@ -196,13 +213,24 @@ const title = {
   },
   draw() {
     // the title picture (96x48) at 3x: sky above it, centred so both side creatures show
+    const olympos = game.world === 'olympos' && this.mode !== 'world';
     ctx.fillStyle = '#aeecec';
     ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(IMG.titleArt, 0, 0, 96, 48, (W - 288) / 2, H - 144, 288, 144);
+    if (olympos) this.drawMeadow();
+    else ctx.drawImage(IMG.titleArt, 0, 0, 96, 48, (W - 288) / 2, H - 144, 288, 144);
     drawTextCenter(ctx, 'LEGENDS', W / 2 + 1, 5, '#2a1e4a', 1);
     drawTextCenter(ctx, 'LEGENDS', W / 2, 4, '#ffffff', 1);
-    drawTextCenter(ctx, 'VEYLORA', W / 2 + 2, 14, '#2a1e4a', 3);
-    drawTextCenter(ctx, 'VEYLORA', W / 2, 12, '#f4df1a', 3);
+    if (this.mode === 'world') {
+      drawBox(40, 34, 160, 68);
+      drawTextCenter(ctx, 'VALITSE VERSIO', W / 2, 40, '#c07020');
+      drawText(ctx, 'LEGENDS VEYLORA', 70, 58); drawText(ctx, 'LEGENDS OLYMPOS', 70, 76);
+      drawText(ctx, '►', 60, 58 + this.index * 18, '#e04838');
+      drawTextCenter(ctx, 'OMAT TALLENNUKSET', W / 2, 87, '#8890a0');
+      return;
+    }
+    const name = olympos ? 'OLYMPOS' : 'VEYLORA';
+    drawTextCenter(ctx, name, W / 2 + 2, 14, '#2a1e4a', 3);
+    drawTextCenter(ctx, name, W / 2, 12, olympos ? '#ffffff' : '#f4df1a', 3);
     if (['list', 'slot', 'delete'].includes(this.mode) || (this.mode === 'naming' && this.namingFrom === 'slot')) {
       this.drawList();
       return;
@@ -216,6 +244,17 @@ const title = {
     } else if (Math.floor(game.t / 30) % 2 === 0) {
       drawBox(W / 2 - 34, 122, 68, 17);
       drawTextCenter(ctx, document.body.classList.contains('touch') ? 'PAINA A' : 'PAINA Z', W / 2, 127);
+    }
+  },
+
+  // LEGENDS OLYMPOS title: a grassy meadow under the sky (no VEYLORA creatures)
+  drawMeadow() {
+    ctx.fillStyle = '#7cd860'; ctx.fillRect(0, 96, W, H - 96);
+    ctx.fillStyle = '#5fb848'; ctx.fillRect(0, 96, W, 3);
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 53) % W, y = 102 + ((i * 29) % 56);
+      ctx.fillStyle = '#4f9a3c'; ctx.fillRect(x, y, 1, 3); ctx.fillRect(x + 2, y + 1, 1, 2);
+      if (i % 3 === 0) { ctx.fillStyle = ['#ffffff', '#f4df1a', '#ff8ac0'][i % 9 / 3 | 0]; ctx.fillRect(x + 5, y, 2, 2); }
     }
   },
 
@@ -302,6 +341,7 @@ function showError(msg) { document.getElementById('error').textContent = msg; }
 addEventListener('error', e => showError('Virhe: ' + e.message));
 
 loadAssets().then(() => {
+  for (const k of ['playerOlympos', 'tilesOlympos', 'bushRustleOlympos']) IMG[k].hd = 2;   // 32x32 pictures (see drawFrame)
   overworld.init();
   title.enter();
   game.view = 'title';
