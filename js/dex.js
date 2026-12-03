@@ -88,11 +88,11 @@ const dexScreen = {
     this.el.innerHTML = `
       <div class="dexWin" role="dialog" aria-label="KOKOELMA">
         <div class="dexHead">
-          <div><div class="dexTitle">📖 KOKOELMA</div><div class="dexSub">Napattu ${got}/${all.length} · ${charm} · ${beastCharm}</div></div>
+          <div><div class="dexTitle">📖 KOKOELMA</div><div class="dexSub">Napattu ${got}/${all.length}${game.world === 'olympos' ? '' : ` · ${charm} · ${beastCharm}`}</div></div>
           <button type="button" data-close>Sulje ✕</button>
         </div>
-        <div class="dexBar"><div style="width:${Math.round(got / all.length * 100)}%"></div></div>
-        <div class="dexGrid">${cards}</div>
+        <div class="dexBar"><div style="width:${all.length ? Math.round(got / all.length * 100) : 0}%"></div></div>
+        ${all.length ? `<div class="dexGrid">${cards}</div>` : '<p class="dexEmpty">Täällä ei ole vielä otuksia.</p>'}
         ${this.detail ? this.detailHtml(this.detail) : ''}
       </div>`;
     const c = this.el.querySelector('.dexCard.cur');
@@ -191,6 +191,7 @@ const dexScreen = {
       #dexScreen .dexCharm.on { text-shadow: 0 0 6px #ffe14a; }
       #dexScreen .dexBar { height: 6px; background: #2e3348; border-radius: 3px; margin: 8px 0 10px; overflow: hidden; flex: none; }
       #dexScreen .dexBar div { height: 100%; background: linear-gradient(90deg, #48c050, #f4df1a); }
+      #dexScreen .dexEmpty { margin: 18px 4px; color: #9aa3b5; font-size: 14px; }
       #dexScreen .dexGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; overflow-y: auto; padding: 2px 4px 4px; -webkit-overflow-scrolling: touch; }
       #dexScreen .dexCard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 8px;
         background: radial-gradient(circle at 50% 40%, #3a4566, #262c42); border: 2px solid #3a4260; border-radius: 10px; }

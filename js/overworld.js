@@ -411,11 +411,11 @@ const MAPS = {
       'TT.*..BB.....*.......BB..*..TT',
       'TT...BBBB..,....*...BBBB.,..TT',
       'TT.,..BB.....*.......BB.....TT',
-      'TT.....*...,....,...*....*..TT',
-      'TT..*.....*.......*.....,...TT',
-      'TT.,...,.....S.,......*.....TT',
-      'TT....*...*..P....,....*..,.TT',
-      'TT..,.....,.......*.........TT',
+      'TT.....*...,.HHH,...*....*..TT',
+      'TT..*.....*..HHH..*.....,...TT',
+      'TT.,...,...S.HDH......*.....TT',
+      'TT....*...*...=...,....*..,.TT',
+      'TT..,.....,...P...*.........TT',
       'TT.*...*.......*.......,..*.TT',
       'TT....BB...,.......*...BB...TT',
       'TT.,.BBBB..*...,......BBBB..TT',
@@ -426,7 +426,7 @@ const MAPS = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: {},
-    sign: 'OLYMPOKSEN NIITTY\nRuohoinen niitty LEGENDS OLYMPOKSEN maailmassa. Tästä seikkailusi alkaa!',
+    sign: 'OLYMPOKSEN NIITTY\nRuohoinen niitty LEGENDS OLYMPOKSEN maailmassa. Tästä seikkailusi alkaa! Keskellä niittyä on ' + CENTER_NAME + ': se parantaa otuksesi ja myy palloja.',
   },
   // ~ water (fish here with F)  # bridge left-right  | bridge up-down  T palm
   // Q beach kiosk (3x2 tiles)  R kiosk counter (talk here)
@@ -894,7 +894,7 @@ const overworld = {
 
   // after losing a battle: wake up at the center door
   respawnAtCenter() {
-    if (game.world === 'olympos') { const s = MAPS.meadow.spawn; this.enterMap('meadow', s.x, s.y, 'down'); this.banner = null; return; }
+    if (game.world === 'olympos') { const d = MAPS.meadow.door; this.enterMap('meadow', d.x, d.y + 1, 'up'); this.banner = null; return; }
     const d = MAPS.forest.door;
     this.enterMap('forest', d.x, d.y + 1, 'up');
     this.banner = null;
@@ -1150,7 +1150,11 @@ const overworld = {
         healParty();
         yield* textBox.say('Otuksesi ovat taas täysissä voimissa!');
       } else if (c === 1) {
-        while (!(yield* this.buyBall(['balls', 'ultraBalls', 'masterBalls', 'emptyTMs'], 'Mitä haluat ostaa?')));
+        // TYHJÄ TMs are only for the TM-KERÄILIJÄ in VEYLORA
+        const goods = game.world === 'olympos' ? ['balls', 'ultraBalls', 'masterBalls'] : ['balls', 'ultraBalls', 'masterBalls', 'emptyTMs'];
+        while (!(yield* this.buyBall(goods, 'Mitä haluat ostaa?')));
+      } else if (c === 2 && !game.party.length) {
+        yield* textBox.say('Sinulla ei ole vielä otuksia.');
       } else if (c === 2) {
         textBox.show('Kuka johtaa tiimiä?');
         const opts = game.party.map(m => `${m.name}${m.shiny ? '★' : ''} LV${m.level} ${m.hp}/${m.maxHp}`);
@@ -1170,6 +1174,7 @@ const overworld = {
         while (dexScreen.isOpen) yield;
         for (const k in held) held[k] = false;   // the key that closed it must not also press the menu
         this.showWallet = true;
+        if (game.world === 'olympos') continue;   // the charms belong to VEYLORA's creatures
         if (!game.shinyCharm && have === need.length) {   // complete already (e.g. from an older save): hand it out now
           game.shinyCharm = true;
           yield* flashScreen(2);

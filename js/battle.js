@@ -586,7 +586,8 @@ function pickEvolution(sp) {
   const group = sp.evolveOptions[rnd(0, sp.evolveOptions.length - 1)];
   return group[rnd(0, group.length - 1)];
 }
-const catchableSpecies = () => Object.keys(SPECIES).filter(id => id !== 'duckonda' && !SPECIES[id].evolveOnly);
+// only the creatures of the version being played (a species with world: 'olympos' belongs to LEGENDS OLYMPOS)
+const catchableSpecies = () => Object.keys(SPECIES).filter(id => id !== 'duckonda' && !SPECIES[id].evolveOnly && (SPECIES[id].world || 'veylora') === game.world);
 // the SHINY CHARM needs every catchable species except the regis (never shiny) and the ULTRA PEDOT (they have the BEAST CHARM)
 const charmSpecies = () => catchableSpecies().filter(id => !SPECIES[id].legendary && !SPECIES[id].ultra);
 // the BEAST CHARM needs every ULTRA PETO

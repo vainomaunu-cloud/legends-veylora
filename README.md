@@ -9,7 +9,9 @@ Kun peli avataan, valitaan ensin versio:
 - **LEGENDS VEYLORA**: tämä peli, kaikkine paikkoineen ja otuksineen.
 - **LEGENDS OLYMPOS**: oma maailmansa, jossa on samat säännöt ja tekniikat (taistelut, tallennus, reppu ja niin edelleen), mutta ei mitään VEYLORAN paikoista eikä otuksista. Aloitat ruohoiselta **OLYMPOKSEN NIITYLTÄ** ilman otuksia. OLYMPOKSEN otukset lisätään myöhemmin.
 
-OLYMPOKSEN kartta on 16x16-ruuduista, kuten VEYLORASSA. Ukkeli näyttää kreikkalaiselta: sillä on kiharat hiukset, laakeriseppele, valkoinen tunika kultaisella vyöllä ja sandaalit (`sprites/player_olympos.png`, samassa järjestyksessä kuin `player.png`). OLYMPOKSEN otusten kuvat tehdään 48x48-kokoisina. Taistelussa 48x48-kuvat piirretään sellaisinaan, VEYLORAN 32x32-kuvat kaksinkertaisina.
+OLYMPOKSEN kartta on 16x16-ruuduista, kuten VEYLORASSA. Ukkeli näyttää kreikkalaiselta: sillä on kiharat hiukset, laakeriseppele, valkoinen tunika kultaisella vyöllä ja sandaalit (`sprites/player_olympos.png`, samassa järjestyksessä kuin `player.png`). OLYMPOKSEN otusten kuvat tehdään 48x48-kokoisina.
+
+Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siellä voi parantaa otukset, ostaa palloja ja käyttää PC:tä, ja sieltä löytyy myös KOKOELMA. KOKOELMASSA näkyvät vain OLYMPOKSEN otukset. TYHJIÄ TM:iä ei myydä, eikä SHINY CHARMia tai BEAST CHARMia jaeta, koska ne kuuluvat VEYLORAAN. Taistelussa 48x48-kuvat piirretään sellaisinaan, VEYLORAN 32x32-kuvat kaksinkertaisina.
 
 Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
 
