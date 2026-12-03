@@ -82,9 +82,7 @@ const SPRITES = {
   moiBack: 'sprites/moi_back.png',        // 32x32 back (player side)
   moiBackAttack: 'sprites/moi_back_attack.png',
   player: 'sprites/player.png',           // 16x16 frames, 3 cols x 4 rows (down, up, left, right)
-  playerOlympos: 'sprites/player_olympos.png', // LEGENDS OLYMPOS player: 32x32 frames, same layout
-  tilesOlympos: 'sprites/tiles_olympos.png',      // LEGENDS OLYMPOS meadow tiles: 32x32, same order as tiles.png
-  bushRustleOlympos: 'sprites/bush_rustle_olympos.png', // 3 frames 32x32
+  playerOlympos: 'sprites/player_olympos.png', // LEGENDS OLYMPOS player (Greek look), same layout as player.png
   trainerBack: 'sprites/trainer_back.png',// 32x32
   tiles: 'sprites/tiles.png',             // 16x16 tiles in one row
   bushRustle: 'sprites/bush_rustle.png',  // 3 frames 16x16
@@ -192,11 +190,9 @@ function makeWhite(key) {
 
 // Draw frame `i` of a sheet laid out in columns of fw x fh.
 function drawFrame(img, i, fw, fh, x, y, scale = 1, cols = 0) {
-  // img.hd = 2: a sheet drawn at double detail (LEGENDS OLYMPOS 32x32 tiles and player): read 2x bigger frames, draw them in the same space
-  const k = img.hd || 1;
-  const per = cols || Math.floor(img.width / (fw * k));
-  const sx = (i % per) * fw * k, sy = Math.floor(i / per) * fh * k;
-  ctx.drawImage(img, sx, sy, fw * k, fh * k, Math.round(x), Math.round(y), fw * scale, fh * scale);
+  const per = cols || Math.floor(img.width / fw);
+  const sx = (i % per) * fw, sy = Math.floor(i / per) * fh;
+  ctx.drawImage(img, sx, sy, fw, fh, Math.round(x), Math.round(y), fw * scale, fh * scale);
 }
 
 // ---------- Input ----------

@@ -341,7 +341,6 @@ function showError(msg) { document.getElementById('error').textContent = msg; }
 addEventListener('error', e => showError('Virhe: ' + e.message));
 
 loadAssets().then(() => {
-  for (const k of ['playerOlympos', 'tilesOlympos', 'bushRustleOlympos']) IMG[k].hd = 2;   // 32x32 pictures (see drawFrame)
   overworld.init();
   title.enter();
   game.view = 'title';

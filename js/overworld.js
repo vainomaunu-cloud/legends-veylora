@@ -401,7 +401,7 @@ const MAPS = {
   // LEGENDS OLYMPOS: a different world with its own saves. You start here on a grassy meadow; nothing from VEYLORA is here.
   meadow: {
     name: 'OLYMPOKSEN NIITTY',
-    tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#24682e', music: 'overworld', zoom: 2,   // 32x32 tiles, drawn zoomed 2x
+    tiles: 'tiles', rustle: 'bushRustle', shade: '#2a6a30', music: 'overworld',
     encounters: [],   // no creatures here yet: none of VEYLORA's creatures live in OLYMPOS
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -1213,16 +1213,12 @@ const overworld = {
 
   draw() {
     const m = this.map, p = this.player, tiles = IMG[m.tiles];
-    // LEGENDS OLYMPOS is drawn zoomed 2x with 32x32 pictures (drawFrame reads them at their own size), so every picture pixel is one screen pixel
-    const zoom = m.zoom || 1, VW = W / zoom, VH = H / zoom;
     const px = p.tx * TILE + (p.moving ? DIRS[p.dir][0] * p.offset : 0);
     const py = p.ty * TILE + (p.moving ? DIRS[p.dir][1] * p.offset : 0);
-    const camX = Math.round(clamp(px + 8 - VW / 2, 0, m.w * TILE - VW));
-    const camY = Math.round(clamp(py + 8 - VH / 2, 0, m.h * TILE - VH));
+    const camX = Math.round(clamp(px + 8 - W / 2, 0, m.w * TILE - W));
+    const camY = Math.round(clamp(py + 8 - H / 2, 0, m.h * TILE - H));
     const x0 = Math.floor(camX / TILE), y0 = Math.floor(camY / TILE);
-    const y1 = y0 + Math.ceil(VH / TILE) + 1, x1 = x0 + Math.ceil(VW / TILE);
-    ctx.save();
-    if (zoom !== 1) ctx.scale(zoom, zoom);
+    const y1 = y0 + Math.ceil(H / TILE) + 1, x1 = x0 + Math.ceil(W / TILE);
 
     // ground layer
     for (let ty = y0; ty <= y1; ty++) {
@@ -1273,7 +1269,7 @@ const overworld = {
     for (let ty = y0 - 1; ty <= y1 + 1; ty++) {
       if (ty < 0 || ty >= m.h) continue;
       for (const x of m.treeRows[ty]) {
-        if (x - camX < -16 || x - camX > VW) continue;
+        if (x - camX < -16 || x - camX > W) continue;
         const v = ((x >> 3) * 7 + ty * 3) % 3 === 0 ? TREE_B : TREE_A;
         drawFrame(tiles, v, 16, 16, x - camX, ty * TILE - TREE_LIFT - camY);
         if (this.birds && x % TILE === 0 && this.birds.has(`${x / TILE},${ty}`)) {   // HUMMIRD perched on the palm
@@ -1327,7 +1323,6 @@ const overworld = {
     }
     if (this.fishing) this.drawFishing(px - camX, py - camY, camX, camY);
     this.drawExitArrows(camX, camY);
-    ctx.restore();
 
     if (m.glow) this.drawGlow();
     if (m.sparkle) this.drawGlow(['#ff9cf2', '#ffe0fa'], 0);
@@ -1597,7 +1592,7 @@ const overworld = {
       drawFrame(IMG.player, DIR_ROW[p.dir] * 3, 16, 16, sx, mid - 17);
       return;
     }
-    // LEGENDS OLYMPOS: the 32x32 player (shown pixel for pixel because OLYMPOS is drawn zoomed 2x)
+    // LEGENDS OLYMPOS has its own Greek-looking player (laurel wreath, white tunic, sandals)
     drawFrame(game.world === 'olympos' ? IMG.playerOlympos : IMG.player, DIR_ROW[p.dir] * 3 + col, 16, 16, sx, sy - 4);
     // front leaves of the bush the player stands in
     const px = sx + camX, py = sy + camY;
