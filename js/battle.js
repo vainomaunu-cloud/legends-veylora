@@ -533,10 +533,10 @@ const MOVES = {
   graveshield: { id: 'graveshield', name: 'GRAVE SHIELD', power: 0, powerText: '-', acc: 100, pp: 15, special: true, raiseDef: 1, anim: 'graveshield' },
 };
 // used automatically when every move is out of PP
-const STRUGGLE = { name: 'RIMPUILU', power: 35, acc: 100, pp: 0, left: 0, special: false, anim: 'tackle', struggle: true };
+const STRUGGLE = { name: 'STRUGGLE', power: 35, acc: 100, pp: 0, left: 0, special: false, anim: 'tackle', struggle: true };
 // MEGA GRAVENDER boss: PIMEÄ VOIMA charges (its stone shield is up: it takes 1/4 damage), next turn HAUTAKELLO hits very hard
-const BOSS_CHARGE = { id: 'bosscharge', name: 'PIMEÄ VOIMA', power: 0, powerText: '-', acc: 100, pp: 0, left: 0, special: true, charge: true, noPP: true };
-const BOSS_BELL = { id: 'bossbell', name: 'HAUTAKELLO', power: 150, acc: 100, pp: 0, left: 0, special: true, noPP: true, anim: 'hautakello' };
+const BOSS_CHARGE = { id: 'bosscharge', name: 'DARK POWER', power: 0, powerText: '-', acc: 100, pp: 0, left: 0, special: true, charge: true, noPP: true };
+const BOSS_BELL = { id: 'bossbell', name: 'GRAVE BELL', power: 150, acc: 100, pp: 0, left: 0, special: true, noPP: true, anim: 'hautakello' };
 const BOSS_STUN_TURNS = 3;   // ringing the church bell during the charge: the turn of the ring + 2 turns of double damage
 const BOSS_REWARD = 1000;   // coins for beating MEGA GRAVENDER
 const BOSS_LEVEL = 30;      // MEGA GRAVENDER in the church tower
@@ -579,7 +579,7 @@ function checkMegaTimers() {
 // "2 pv 5 h" / "3 h 12 min" / "45 min"
 function timeLeftText(ms) {
   const min = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(min / 60), d = Math.floor(h / 24);
-  return d ? `${d} pv ${h % 24} h` : h ? `${h} h ${min % 60} min` : `${min} min`;
+  return d ? `${d} d ${h % 24} h` : h ? `${h} h ${min % 60} min` : `${min} min`;
 }
 
 function makeMon(species, level) {
@@ -721,7 +721,7 @@ const battle = {
   // ----- the whole fight as one script -----
   *sendOut() {
     const mv = this.meV;
-    yield* textBox.say(`Mene, ${this.me.name}!`, { auto: 6, keep: true });
+    yield* textBox.say(`Go, ${this.me.name}!`, { auto: 6, keep: true });
     Object.assign(mv, newVisual(ME_POS), { show: true, scale: 0.1, hpShown: this.me.hp });
     this.xpShown = this.me.xp;
     this.addFx('spark', mv.x + 32, mv.y + 36, [0, 0, 1, 1, 2, 2, 2], 2);
@@ -798,16 +798,16 @@ const battle = {
     this.showFoeInfo = true;
     if (foe.shiny) yield* this.shinySparkle(fv);
     if (this.kind === 'trainer') {
-      yield* textBox.say(`${this.enemy.name} haastaa sinut taisteluun!`);
-      yield* textBox.say(`${this.enemy.name} lähetti ${foe.name}n!`);
+      yield* textBox.say(`${this.enemy.name} challenges you to a battle!`);
+      yield* textBox.say(`${this.enemy.name} sent out ${foe.name}!`);
     } else if (this.kind === 'boss') {
-      yield* textBox.say(`${foe.name} kirkuu kellotornin huipulla!`);
+      yield* textBox.say(`${foe.name} shrieks at the top of the bell tower!`);
     } else if (this.kind === 'regi') {
-      yield* textBox.say(`${foe.name} heräsi kivijalustaltaan!`);
+      yield* textBox.say(`${foe.name} woke up on its stone pedestal!`);
     } else {
-      yield* textBox.say(this.from === 'fish' ? `Villi ${foe.name} nousi vedestä!` : this.from === 'palm' ? `Villi ${foe.name} syöksyi alas palmusta!` : this.from === 'space' ? `ULTRA PETO ${foe.name} hyökkäsi kimppuusi!` : this.from === 'walk' ? `Villi ${foe.name} hyökkäsi kimppuusi!` : this.from === 'surf' ? `Villi ${foe.name} nousi aalloista!` : `Villi ${foe.name} hyppäsi esiin pusikosta!`);
+      yield* textBox.say(this.from === 'fish' ? `A wild ${foe.name} rose from the water!` : this.from === 'palm' ? `A wild ${foe.name} swooped down from a palm!` : this.from === 'space' ? `ULTRA BEAST ${foe.name} attacked you!` : this.from === 'walk' ? `A wild ${foe.name} attacked you!` : this.from === 'surf' ? `A wild ${foe.name} rose from the waves!` : `A wild ${foe.name} jumped out of the bush!`);
     }
-    if (foe.shiny) yield* textBox.say(`Vau! Se on KIILTÄVÄ ${foe.name}!`);
+    if (foe.shiny) yield* textBox.say(`Wow! It is a SHINY ${foe.name}!`);
     yield* tween(18, k => { this.trainer.x = Math.round(36 - 110 * k); });
     this.trainer.show = false;
     yield* this.sendOut();
@@ -818,10 +818,10 @@ const battle = {
       const choice = yield* this.chooseMain();
       let myMove = null;
       if ((choice === 1 || choice === 3) && this.kind === 'trainer') {
-        yield* textBox.say(choice === 1 ? 'Toisen kouluttajan otusta ei voi napata!' : 'Kouluttajataistelusta ei voi paeta!');
+        yield* textBox.say(choice === 1 ? 'You cannot catch another trainer\'s creature!' : 'You cannot run from a trainer battle!');
         continue;
       }
-      if (choice === 3 && this.kind === 'boss') { yield* textBox.say('Kellotornista ei voi paeta! Portaat ovat pedon takana.'); continue; }
+      if (choice === 3 && this.kind === 'boss') { yield* textBox.say('You cannot run from the bell tower! The stairs are behind the beast.'); continue; }
       if (choice === 1 && this.kind === 'boss') {
         yield* this.ringBell();   // KELLO (instead of PALLO): the tactic against MEGA GRAVENDER
       } else if (choice === 2) {
@@ -829,11 +829,11 @@ const battle = {
         if (!(yield* this.switchMon())) continue;
         me = this.me;
       } else if (choice === 1) {
-        if (totalBalls() <= 0) { yield* textBox.say(`Sinulla ei ole yhtään palloa! Osta niitä ${CENTER_NAME}sta tai rantakioskista.`); continue; }
+        if (totalBalls() <= 0) { yield* textBox.say(`You have no balls! Buy some at the ${CENTER_NAME} or the beach kiosk.`); continue; }
         const have = BALL_TYPES.filter(b => game[b.key] > 0);
         let type = have[0];
         if (have.length > 1) {   // several kinds: let the player pick
-          textBox.show('Mikä pallo?', 0, 136);
+          textBox.show('Which ball?', 0, 136);
           const pick = yield* menuBox.choose(have.map(b => `${b.short} X${game[b.key]}`), 136, 160 - 10 - have.length * 12, 104);
           textBox.hide();
           if (pick < 0) continue;
@@ -843,13 +843,13 @@ const battle = {
       } else if (choice === 3) {
         this.runAttempts++;
         if (Math.random() < 0.5 + 0.25 * this.runAttempts) {
-          yield* textBox.say('Pääsit turvallisesti pakoon!');
+          yield* textBox.say('You got away safely!');
           this.result = 'run';
           return;
         }
-        yield* textBox.say('Et päässyt pakoon!');
+        yield* textBox.say('You could not get away!');
       } else if (me.moves.every(m => m.left <= 0)) {
-        yield* textBox.say(`${me.name}lla ei ole voimia jäljellä!`);
+        yield* textBox.say(`${me.name} has no strength left!`);
         myMove = STRUGGLE;
       } else {
         myMove = yield* this.chooseMove();
@@ -868,7 +868,7 @@ const battle = {
       } else if (foeMove) {
         turns.push([foe, me, foeMove]);
       }
-      if (!foeMove && this.bossState) yield* textBox.say(`${foe.name} on pyörryksissä eikä pysty liikkumaan!`);
+      if (!foeMove && this.bossState) yield* textBox.say(`${foe.name} is dazed and cannot move!`);
       me.flinch = foe.flinch = false;
       let newFoe = false;
       for (const [a, d, m] of turns) {
@@ -891,28 +891,28 @@ const battle = {
 
   // "Villi ZUBUG" / "Vastustajan PSISTIEL" / just "REGIACID"
   foeName(m) {
-    return this.kind === 'trainer' ? `Vastustajan ${m.name}` : this.kind === 'regi' || this.kind === 'boss' ? m.name : `Villi ${m.name}`;
+    return this.kind === 'trainer' ? `The foe's ${m.name}` : this.kind === 'regi' || this.kind === 'boss' ? m.name : `Wild ${m.name}`;
   },
 
   // poison, burn and FIRE SPIN damage at the end of every turn
   *endOfTurn() {
     const bs = this.bossState;   // the stunned boss slowly comes round
-    if (bs && bs.stunned > 0 && --bs.stunned === 0 && this.foe.hp > 0) yield* textBox.say(`${this.foe.name} toipui pyörtymisestä!`);
-    if (this.weather === 'sun' && --this.weatherTurns <= 0) { this.weather = null; yield* textBox.say('Aurinko lakkasi paistamasta.'); }
+    if (bs && bs.stunned > 0 && --bs.stunned === 0 && this.foe.hp > 0) yield* textBox.say(`${this.foe.name} came round!`);
+    if (this.weather === 'sun' && --this.weatherTurns <= 0) { this.weather = null; yield* textBox.say('The sunlight faded.'); }
     for (const mine of [true, false]) {
       const m = mine ? this.me : this.foe, v = mine ? this.meV : this.foeV;
       const name = mine ? m.name : this.foeName(m);
       const effects = [];
-      if (m.status === 'psn') effects.push(['psn', m.maxHp / 8, `${name} kärsii myrkystä!`]);
-      if (m.status === 'brn') effects.push(['brn', m.maxHp / 16, `${name} kärsii palovammasta!`]);
-      if (m.trapTurns > 0) effects.push(['trap', m.maxHp / 8, `Tulipyörre polttaa: ${name}!`]);
+      if (m.status === 'psn') effects.push(['psn', m.maxHp / 8, `${name} is hurt by poison!`]);
+      if (m.status === 'brn') effects.push(['brn', m.maxHp / 16, `${name} is hurt by its burn!`]);
+      if (m.trapTurns > 0) effects.push(['trap', m.maxHp / 8, `The fire vortex burns ${name}!`]);
       for (const [kind, dmg, text] of effects) {
         if (m.hp <= 0) break;
         yield* (kind === 'psn' ? this.poisonFx(v) : this.burnFx(v));
         m.hp = Math.max(0, m.hp - Math.max(1, Math.floor(dmg)));
         yield* this.drainHp(v, m);
         yield* textBox.say(text);
-        if (kind === 'trap' && --m.trapTurns === 0 && m.hp > 0) yield* textBox.say(`${name} pääsi irti tulipyörteestä!`);
+        if (kind === 'trap' && --m.trapTurns === 0 && m.hp > 0) yield* textBox.say(`${name} broke free from the fire vortex!`);
       }
       if (this.foe.hp <= 0) return 'win';
       if (this.me.hp <= 0) return (yield* this.myFainted()) ? 'switch' : 'lose';
@@ -924,22 +924,22 @@ const battle = {
   *switchMon() {
     const party = game.party;
     if (!party.some(m => m !== this.me && m.hp > 0)) {
-      yield* textBox.say('Tiimissäsi ei ole ketään muuta, joka jaksaa taistella!');
+      yield* textBox.say('There is no one else in your team who can fight!');
       return false;
     }
     while (true) {
-      textBox.show('Kenet lähetät taisteluun?', 0, 136);
+      textBox.show('Who will you send out?', 0, 136);
       const labels = party.map(m => `${m.name}${m.shiny ? '★' : ''} ${m.hp}/${m.maxHp}`);
       const i = yield* menuBox.choose(labels, 64, 4, 172);
       textBox.hide();
       if (i < 0) return false;
       const m = party[i];
-      if (m === this.me) { yield* textBox.say(`${m.name} on jo taistelussa!`); continue; }
-      if (m.hp <= 0) { yield* textBox.say(`${m.name} on uupunut eikä jaksa taistella.`); continue; }
+      if (m === this.me) { yield* textBox.say(`${m.name} is already in battle!`); continue; }
+      if (m.hp <= 0) { yield* textBox.say(`${m.name} has fainted and cannot fight.`); continue; }
       // call the current one back
       const old = this.me, mv = this.meV;
       old.speStage = 0; old.atkStage = 0; old.evaStage = 0; old.defStage = 0; old.trapTurns = 0; old.flinch = false;
-      yield* textBox.say(`Tule takaisin, ${old.name}!`, { auto: 6, keep: true });
+      yield* textBox.say(`Come back, ${old.name}!`, { auto: 6, keep: true });
       this.addFx('spark', mv.x + 32, mv.y + 36, [0, 0, 1, 1, 2, 2]);
       yield* tween(12, k => { mv.scale = 1 - 0.9 * k; });
       mv.show = false; mv.scale = 1;
@@ -957,10 +957,10 @@ const battle = {
   *myFainted() {
     yield* this.faint(this.meV);
     this.showMeInfo = false;
-    yield* textBox.say(`${this.me.name} uupui!`);
+    yield* textBox.say(`${this.me.name} fainted!`);
     const next = game.party.find(m => m.hp > 0);
     if (!next) {
-      yield* textBox.say(`Kiidätit otuksesi ${CENTER_NAME}an...`);
+      yield* textBox.say(`You rushed your creatures to the ${CENTER_NAME}...`);
       return false;
     }
     this.me = next;
@@ -973,7 +973,7 @@ const battle = {
   *throwBall(type) {
     game[type.key]--;
     const foe = this.foe, fv = this.foeV;
-    yield* textBox.say(`Heitit ${type.name}N!`, { auto: 4, keep: true });
+    yield* textBox.say(`You threw a ${type.name}!`, { auto: 4, keep: true });
     const sx = 40, sy = 100, tx = fv.x + 32, ty = fv.y + 30;
     this.thrown = { x: sx, y: sy, f: 0, img: IMG[type.img] };
     yield* tween(22, k => {
@@ -1002,22 +1002,22 @@ const battle = {
       for (let i = 0; i < 3; i++) this.addFx('spark', this.thrown.x + rnd(-10, 10), this.thrown.y + rnd(-10, 4), [0, 1, 2, 2]);
       yield* wait(12);
       this.showFoeInfo = false;
-      yield* textBox.say(`Napattu! ${this.foeName(foe)} jäi kiinni!`);
+      yield* textBox.say(`Gotcha! ${this.foeName(foe)} was caught!`);
       if (this.kind === 'regi' && !game.regisCaught.includes(foe.species)) game.regisCaught.push(foe.species);   // gone from its pedestal for good
       const caughtMon = { ...foe, moves: foe.moves.map(m => ({ ...m })) };
       this.thrown = null;
       if (game.party.length < 6) {
         game.party.push(caughtMon);
-        yield* textBox.say(`${foe.name} liittyi tiimiisi! (${game.party.length}/6)`);
+        yield* textBox.say(`${foe.name} joined your team! (${game.party.length}/6)`);
       } else {   // team is full: straight to the PC in the HOITOLA
         caughtMon.hp = caughtMon.maxHp; caughtMon.status = null;
         game.pc.push(caughtMon);
-        yield* textBox.say(`Tiimisi on täynnä, joten ${foe.name} lähetettiin ${CENTER_NAME}N PC:hen.`);
+        yield* textBox.say(`Your team is full, so ${foe.name} was sent to the ${CENTER_NAME} PC.`);
       }
       yield* this.registerCatch(foe.species);
       if (sp.catchCoins) {
         game.coins += sp.catchCoins;
-        yield* textBox.say(`Sait ${sp.catchCoins} kolikkoa nappaamisesta! Kolikoita yhteensä: ${game.coins}.`);
+        yield* textBox.say(`You got ${sp.catchCoins} coins for the catch! Coins in total: ${game.coins}.`);
       }
       return true;
     }
@@ -1026,7 +1026,7 @@ const battle = {
     fv.show = true; fv.scale = 0.1;
     yield* tween(10, k => { fv.scale = 0.1 + 0.9 * k; });
     fv.scale = 1;
-    yield* textBox.say(['Voi ei! Se karkasi pallosta!', 'Melkein! Se pääsi irti!', 'Argh! Niin lähellä!'][wobbles]);
+    yield* textBox.say(['Oh no! It broke out of the ball!', 'Almost! It got free!', 'Argh! So close!'][wobbles]);
     return false;
   },
 
@@ -1036,27 +1036,27 @@ const battle = {
     if (!game.caught.includes(species)) {
       game.caught.push(species);
       const all = catchableSpecies();
-      yield* textBox.say(`${SPECIES[species].name} lisättiin KOKOELMAAN! (${game.caught.filter(id => all.includes(id)).length}/${all.length})`);
+      yield* textBox.say(`${SPECIES[species].name} was added to the COLLECTION! (${game.caught.filter(id => all.includes(id)).length}/${all.length})`);
     }
     if (!game.shinyCharm && charmSpecies().every(id => game.caught.includes(id))) {
       game.shinyCharm = true;
       this.flash = 8;
       for (let i = 0; i < 6; i++) { this.addFx('spark', rnd(40, 200), rnd(20, 90), [0, 0, 1, 1, 2, 2]); yield* wait(5); }
-      yield* textBox.say('KOKOELMASSASI on nyt KAIKKI otukset! Sait SHINY CHARMin!');
-      yield* textBox.say('Kiiltäviä otuksia näkee nyt useammin: 1/100 (ennen 1/150).');
+      yield* textBox.say('Your COLLECTION now has ALL the creatures! You got the SHINY CHARM!');
+      yield* textBox.say('You now see shiny creatures more often: 1/100 (before 1/150).');
     }
     if (SPECIES[species].ultra && !game.beastCharm && beastCharmSpecies().every(id => game.caught.includes(id))) {
       game.beastCharm = true;
       this.flash = 8;
       for (let i = 0; i < 6; i++) { this.addFx('spark', rnd(40, 200), rnd(20, 90), [0, 0, 1, 1, 2, 2]); yield* wait(5); }
-      yield* textBox.say('Olet napannut KAIKKI ULTRA PEDOT! Sait BEAST CHARMin!');
-      yield* textBox.say('Kiiltäviä ULTRA PETOJA näkee nyt useammin: 1/100 (ennen 1/150).');
+      yield* textBox.say('You have caught ALL the ULTRA BEASTS! You got the BEAST CHARM!');
+      yield* textBox.say('You now see shiny ULTRA BEASTS more often: 1/100 (before 1/150).');
     }
   },
 
   *chooseMain() {
     this.menu = { type: 'main', index: this.lastMain || 0 };
-    textBox.show(`Mitä ${this.me.name} tekee?`, 0, 136);
+    textBox.show(`What will ${this.me.name} do?`, 0, 136);
     while (true) {
       if (take('up')) this.menu.index = (this.menu.index + 3) % 4;
       if (take('down')) this.menu.index = (this.menu.index + 1) % 4;
@@ -1083,7 +1083,7 @@ const battle = {
         const m = moves[this.menu.index];
         this.menu = null;
         if (m.left > 0) return m;
-        yield* textBox.say('Liikkeellä ei ole PP:tä jäljellä!');
+        yield* textBox.say('That move has no PP left!');
         this.menu = { type: 'moves', index: this.lastMove };
       }
       yield;
@@ -1110,128 +1110,128 @@ const battle = {
     if (att.status === 'slp') {   // asleep: 1-3 turns
       if (--att.sleepTurns > 0) {
         yield* this.sleepFx(av);
-        yield* textBox.say(`${who} nukkuu syvässä unessa.`);
+        yield* textBox.say(`${who} is fast asleep.`);
         return;
       }
       att.status = null;
-      yield* textBox.say(`${who} heräsi!`);
+      yield* textBox.say(`${who} woke up!`);
     }
     if (att.status === 'par' && Math.random() < 0.25) {
-      yield* textBox.say(`${who} on halvaantunut! Se ei pysty liikkumaan!`);
+      yield* textBox.say(`${who} is paralyzed! It cannot move!`);
       return;
     }
     if (att.flinch) {
       att.flinch = false;
-      yield* textBox.say(`${who} säpsähti eikä pystynyt liikkumaan!`);
+      yield* textBox.say(`${who} flinched and could not move!`);
       return;
     }
     if (!move.struggle && !move.noPP) move.left--;
-    yield* textBox.say(`${who} käytti ${move.name}!`, { auto: 14, keep: true });
+    yield* textBox.say(`${who} used ${move.name}!`, { auto: 14, keep: true });
     if (move.charge) {   // MEGA GRAVENDER gathers dark power into the tower bell; its stone shield rises meanwhile
       yield* this.animBossCharge(av);
       this.bossState.charging = true;
-      yield* textBox.say(`${who} kerää pimeää voimaa kellotornin kelloon! Sen kivikilpi nousi, ja ensi vuorolla se iskee HAUTAKELLOLLA!`);
+      yield* textBox.say(`${who} gathers dark power into the tower bell! Its stone shield rose, and next turn it strikes with GRAVE BELL!`);
       textBox.hide();
       return;
     }
     // HAY HIDE raises the target's evasion: each stage makes attacks on it miss more (3 / (3 + stages))
     const eva = move.heal || move.evade ? 0 : Math.max(0, def.evaStage || 0);
     if (Math.random() * 100 >= move.acc * 3 / (3 + eva)) {
-      yield* textBox.say(eva ? `Mutta se meni ohi! ${target} piileskelee heinien seassa.` : 'Mutta se meni ohi!');
+      yield* textBox.say(eva ? `But it missed! ${target} is hiding in the hay.` : 'But it missed!');
       return;
     }
     if (move.evade) {   // HAY HIDE: no damage, the user hides in a swirl of hay and gets harder to hit
       yield* this.animHayHide(av);
-      if ((att.evaStage || 0) >= 3) yield* textBox.say(`${who} ei voi piiloutua enempää!`);
+      if ((att.evaStage || 0) >= 3) yield* textBox.say(`${who} cannot hide any better!`);
       else {
         att.evaStage = (att.evaStage || 0) + move.evade;
-        yield* textBox.say(`${who} piiloutui heinien sekaan! Siihen on nyt vaikeampi osua.`);
+        yield* textBox.say(`${who} hid in the hay! It is now harder to hit.`);
       }
       textBox.hide();
       return;
     }
     if (move.sleep) {   // SLEEP POWDER: no damage, puts the target to sleep
       yield* this.animPowder(av, dv);
-      if (def.status) yield* textBox.say('Mutta se ei tehonnut!');
+      if (def.status) yield* textBox.say('But it had no effect!');
       else {
         def.status = 'slp';
         def.sleepTurns = rnd(2, 4);   // counts down when it tries to act: sleeps 1-3 turns
         yield* this.sleepFx(dv);
-        yield* textBox.say(`${target} nukahti!`);
+        yield* textBox.say(`${target} fell asleep!`);
       }
       textBox.hide();
       return;
     }
     if (move.poisonAll) {   // POISON POWDER: no damage, poisons the target
       yield* this.animPowder(av, dv, ['#e39bff', '#8a2fb8']);
-      if (def.status) yield* textBox.say('Mutta se ei tehonnut!');
+      if (def.status) yield* textBox.say('But it had no effect!');
       else {
         def.status = 'psn';
         yield* this.poisonFx(dv);
-        yield* textBox.say(`${target} myrkyttyi!`);
+        yield* textBox.say(`${target} was poisoned!`);
       }
       textBox.hide();
       return;
     }
     if (move.raiseDef) {   // GRAVE SHIELD: no damage, a gravestone shield rises: the user's defence goes up (both kinds of attack)
       yield* this.animGraveShield(av);
-      if ((att.defStage || 0) >= 3) yield* textBox.say(`${who}n puolustus ei voi nousta enempää!`);
+      if ((att.defStage || 0) >= 3) yield* textBox.say(`${who}'s defense cannot go any higher!`);
       else {
         att.defStage = (att.defStage || 0) + move.raiseDef;
-        yield* textBox.say(`${who} nosti hautakivikilven! Sen puolustus nousi!`);
+        yield* textBox.say(`${who} raised a gravestone shield! Its defense rose!`);
       }
       textBox.hide();
       return;
     }
     if (move.rest) {   // REST: full HP and no status, but the user falls asleep (sleeps 2 turns)
       yield* this.animMindHeal(av, ['#bfe0ff', '#7ab0ff']);
-      if (att.hp >= att.maxHp && !att.status) yield* textBox.say(`${who}n HP on jo täynnä!`);
+      if (att.hp >= att.maxHp && !att.status) yield* textBox.say(`${who}'s HP is already full!`);
       else {
         att.hp = att.maxHp; att.status = 'slp'; att.sleepTurns = 3;
         yield* this.drainHp(av, att);
         yield* this.sleepFx(av);
-        yield* textBox.say(`${who} nukahti ja parani täysin!`);
+        yield* textBox.say(`${who} fell asleep and became fully healthy!`);
       }
       textBox.hide();
       return;
     }
     if (move.heal) {   // MIND HEAL / SPARK HEAL: the user gets back half of its max HP
       yield* this.animMindHeal(av, move.anim === 'sparkheal' ? ['#fff06a', '#ffd23a'] : undefined);
-      if (att.hp >= att.maxHp) yield* textBox.say(`${who}n HP on jo täynnä!`);
+      if (att.hp >= att.maxHp) yield* textBox.say(`${who}'s HP is already full!`);
       else {
         att.hp = Math.min(att.maxHp, att.hp + Math.ceil(att.maxHp * move.heal));
         yield* this.drainHp(av, att);
-        yield* textBox.say(`${who} parani!`);
+        yield* textBox.say(`${who} was healed!`);
       }
       textBox.hide();
       return;
     }
     if (move.lowerAtk) {   // BABYDOLL EYES / CHARM: no damage, lowers the target's physical attack
       yield* this.animHearts(av, dv, move.lowerAtk);
-      if ((def.atkStage || 0) <= -3) yield* textBox.say(`${target}n hyökkäys ei voi laskea enempää!`);
+      if ((def.atkStage || 0) <= -3) yield* textBox.say(`${target}'s attack cannot go any lower!`);
       else {
         def.atkStage = Math.max(-3, (def.atkStage || 0) - move.lowerAtk);
-        yield* textBox.say(`${target}n hyökkäys laski${move.lowerAtk > 1 ? ' paljon' : ''}!`);
+        yield* textBox.say(`${target}'s attack fell${move.lowerAtk > 1 ? ' a lot' : ''}!`);
       }
       textBox.hide();
       return;
     }
     if (move.slow) {   // STICKY WEB: no damage, lowers speed
       yield* this.animWeb(av, dv);
-      if ((def.speStage || 0) <= -3) { yield* textBox.say('Kohteen nopeus ei voi laskea enempää!'); }
+      if ((def.speStage || 0) <= -3) { yield* textBox.say('The target\'s speed cannot go any lower!'); }
       else {
         def.speStage = (def.speStage || 0) - 1;
-        yield* textBox.say(`${target} tarttui verkkoon! Sen nopeus laski!`);
+        yield* textBox.say(`${target} got stuck in the web! Its speed fell!`);
       }
       textBox.hide();
       return;
     }
     if (move.sun) {   // SUN POWER: no damage, the sun shines brightly for a few turns (fire types 1.5x attack and defence)
       yield* this.animSun(av);
-      if (this.weather === 'sun') yield* textBox.say('Mutta aurinko paistaa jo!');
+      if (this.weather === 'sun') yield* textBox.say('But the sun is already shining!');
       else {
         this.weather = 'sun'; this.weatherTurns = move.sun;
-        yield* textBox.say('Aurinko alkoi paistaa kirkkaasti! TULI-otusten hyökkäys ja puolustus vahvistuivat!');
+        yield* textBox.say('The sunlight turned harsh! FIRE creatures got stronger attack and defense!');
       }
       textBox.hide();
       return;
@@ -1239,8 +1239,8 @@ const battle = {
     let { dmg, crit } = calcDamage(att, def, move);
     let bossNote = null;   // MEGA GRAVENDER: shielded while charging (1/4 damage), stunned after the bell (double damage)
     if (this.bossState && def === this.foe) {
-      if (this.bossState.charging) { dmg = Math.max(1, Math.ceil(dmg / 4)); bossNote = 'Kivikilpi vaimensi iskun!'; }
-      else if (this.bossState.stunned > 0) { dmg *= 2; bossNote = 'Pyörryksissä oleva peto otti tuplavahinkoa!'; }
+      if (this.bossState.charging) { dmg = Math.max(1, Math.ceil(dmg / 4)); bossNote = 'The stone shield softened the blow!'; }
+      else if (this.bossState.stunned > 0) { dmg *= 2; bossNote = 'The dazed beast took double damage!'; }
     }
     if (move.anim === 'thunder') yield* this.animThunder(av, dv);
     else if (move.anim === 'electro') yield* this.animElectro(av, dv);
@@ -1295,48 +1295,48 @@ const battle = {
     def.hp = Math.max(0, def.hp - dmg);
     yield* this.hurt(dv);
     yield* this.drainHp(dv, def);
-    if (crit) yield* textBox.say('Kriittinen osuma!');
+    if (crit) yield* textBox.say('A critical hit!');
     if (bossNote) yield* textBox.say(bossNote);
     if (def.hp > 0 && move.paralyze && !def.status && Math.random() < move.paralyze) {
       def.status = 'par';
       this.flash = 3;
-      yield* textBox.say(`${target} halvaantui! Se ei ehkä pysty liikkumaan!`);
+      yield* textBox.say(`${target} is paralyzed! It may be unable to move!`);
     }
     if (def.hp > 0 && move.burn && !def.status && Math.random() < move.burn) {
       def.status = 'brn';
       yield* this.burnFx(dv);
-      yield* textBox.say(`${target} sai palovamman!`);
+      yield* textBox.say(`${target} was burned!`);
     }
     if (def.hp > 0 && move.trap && !(def.trapTurns > 0)) {
       def.trapTurns = rnd(4, 5);
-      yield* textBox.say(`${target} jäi tulipyörteen vangiksi!`);
+      yield* textBox.say(`${target} was trapped in a fire vortex!`);
     }
     if (def.hp > 0 && move.poison && !def.status && Math.random() < move.poison) {
       def.status = 'psn';
       yield* this.poisonFx(dv);
-      yield* textBox.say(`${target} myrkyttyi!`);
+      yield* textBox.say(`${target} was poisoned!`);
     }
     if (def.hp > 0 && move.slowAfter && (def.speStage || 0) > -3) {
       def.speStage = (def.speStage || 0) - 1;
-      yield* textBox.say(`${target} on mudan peitossa! Sen nopeus laski!`);
+      yield* textBox.say(`${target} is covered in mud! Its speed fell!`);
     }
     if (def.hp > 0 && move.slowChance && Math.random() < move.slowChance && (def.speStage || 0) > -3) {
       def.speStage = (def.speStage || 0) - 1;
-      yield* textBox.say(`${target} on jäätelön peitossa! Sen nopeus laski!`);
+      yield* textBox.say(`${target} is covered in ice cream! Its speed fell!`);
     }
     if (move.drain && att.hp < att.maxHp) {
       att.hp = Math.min(att.maxHp, att.hp + Math.max(1, Math.floor(dmg * move.drain)));
       yield* this.drainHp(av, att);
-      yield* textBox.say(`${who} imi voimaa kohteesta!`);
+      yield* textBox.say(`${who} drained energy from the target!`);
     }
     if (def.hp > 0 && move.lowerAtkChance && Math.random() < move.lowerAtkChance && (def.atkStage || 0) > -3) {   // MIND CONTROL
       def.atkStage = (def.atkStage || 0) - 1;
-      yield* textBox.say(`${target} on mielenhallinnassa! Sen hyökkäys laski!`);
+      yield* textBox.say(`${target} is under mind control! Its attack fell!`);
     }
     if (move.selfKO) {   // SELF DESTRUCTION: the user faints too
       att.hp = 0;
       yield* this.drainHp(av, att);
-      yield* textBox.say(`${who} räjähti ja uupui!`);
+      yield* textBox.say(`${who} exploded and fainted!`);
     }
     textBox.hide();
   },
@@ -2193,7 +2193,7 @@ const battle = {
   // ----- MEGA GRAVENDER boss fight -----
   // KELLO: pull the church bell rope. During PIMEÄ VOIMA the sound breaks the charge and stuns the boss.
   *ringBell() {
-    yield* textBox.say('Vedit kirkonkellon köydestä...', { auto: 10, keep: true });
+    yield* textBox.say('You pulled the church bell rope...', { auto: 10, keep: true });
     for (let r = 0; r < 3; r++) {   // BONG: rings of sound spread from the bell above the boss
       for (let i = 0; i < 16; i++) {
         this.parts = [];
@@ -2208,10 +2208,10 @@ const battle = {
       b.charging = false;
       b.stunned = BOSS_STUN_TURNS;
       this.foeV.dx = 0;
-      yield* textBox.say('BONG! BONG! Kirkonkello kumisee koko tornissa!');
-      yield* textBox.say(`${this.foe.name} säikähti kellon ääntä! Pimeä voima hajosi, kivikilpi murtui, ja se meni pyörryksiin!`);
+      yield* textBox.say('BONG! BONG! The church bell booms through the whole tower!');
+      yield* textBox.say(`${this.foe.name} was startled by the bell! The dark power broke apart, its stone shield cracked, and it is dazed!`);
     } else {
-      yield* textBox.say('Kello kumahti, mutta mitään ei tapahtunut. Soita sitä, kun peto kerää voimaa!');
+      yield* textBox.say('The bell rang, but nothing happened. Ring it while the beast gathers power!');
     }
     textBox.hide();
   },
@@ -2468,7 +2468,7 @@ const battle = {
 
   *evolve(me) {
     const from = SPECIES[me.species], toId = pickEvolution(from), to = SPECIES[toId];
-    yield* textBox.say(`Mitä? ${from.name} kehittyy!`);
+    yield* textBox.say(`What? ${from.name} is evolving!`);
     this.showMeInfo = false;
     this.meV.show = false;
     const sk = key => spriteKey(me, key);
@@ -2490,11 +2490,11 @@ const battle = {
     this.evo = { key: sk(to.sprites.front), white: false };
     this.flash = 10;
     yield* wait(20);
-    yield* textBox.say(`Onneksi olkoon! ${from.name} kehittyi ${to.name}iksi!`);
+    yield* textBox.say(`Congratulations! ${from.name} evolved into ${to.name}!`);
     for (const id of to.moves) {
       if (me.moves.some(m => m.id === id)) continue;
       me.moves.unshift(newMove(id));
-      yield* textBox.say(`${to.name} oppi uuden liikkeen: ${MOVES[id].name}!`);
+      yield* textBox.say(`${to.name} learned a new move: ${MOVES[id].name}!`);
     }
     // the new form counts for the KOKOELMA and the SHINY CHARM just like catching it
     if (catchableSpecies().includes(me.species)) yield* this.registerCatch(me.species);
@@ -2526,16 +2526,16 @@ const battle = {
   *win() {
     yield* this.faint(this.foeV);
     this.showFoeInfo = false;
-    yield* textBox.say(`${this.foeName(this.foe)} uupui!`);
+    yield* textBox.say(`${this.foeName(this.foe)} fainted!`);
     if (this.kind === 'regi') {   // a regi can't be beaten for good: it goes back to its pedestal
-      yield* textBox.say(`${this.foe.name} palasi kivijalustalleen! Taistelu loppui.`);
-      yield* textBox.say(`Regin voi saada vain nappaamalla. Kosketa sitä uudelleen, niin taistelu alkaa alusta.`);
+      yield* textBox.say(`${this.foe.name} went back to its stone pedestal! The battle is over.`);
+      yield* textBox.say(`You can only get a regi by catching it. Touch it again to start the battle over.`);
       this.result = 'run';
       return false;
     }
     const me = this.me;
     let remaining = Math.floor(SPECIES[this.foe.species].xpYield * this.foe.level / 7);
-    yield* textBox.say(`${me.name} sai ${remaining} kokemuspistettä!`, { auto: 6, keep: true });
+    yield* textBox.say(`${me.name} gained ${remaining} XP!`, { auto: 6, keep: true });
     while (remaining > 0) {
       const next = xpForLevel(me.level + 1);
       const step = Math.min(remaining, next - me.xp);
@@ -2549,7 +2549,7 @@ const battle = {
         me.hp += me.maxHp - oldMax;
         this.meV.hpShown = me.hp;
         this.flash = 4;
-        yield* textBox.say(`${me.name} nousi tasolle ${me.level}!`, { keep: true });
+        yield* textBox.say(`${me.name} grew to level ${me.level}!`, { keep: true });
       }
     }
     yield* wait(10);
@@ -2557,7 +2557,7 @@ const battle = {
     if (this.kind === 'trainer' && this.foeQueue.length) {   // the trainer sends the next creature
       this.foe = this.foeQueue.shift();
       const fv = this.foeV;
-      yield* textBox.say(`${this.enemy.name} lähetti ${this.foe.name}n!`, { auto: 6, keep: true });
+      yield* textBox.say(`${this.enemy.name} sent out ${this.foe.name}!`, { auto: 6, keep: true });
       Object.assign(fv, newVisual(FOE_POS), { show: true, scale: 0.1, hpShown: this.foe.hp });
       this.addFx('spark', fv.x + 32, fv.y + 32, [0, 0, 1, 1, 2, 2, 2], 2);
       yield* tween(14, k => { fv.scale = 0.1 + 0.9 * k; });
@@ -2569,21 +2569,21 @@ const battle = {
     }
     if (this.kind === 'trainer') {
       game.coins += this.enemy.reward;
-      yield* textBox.say(`Voitit: ${this.enemy.name}!`);
-      yield* textBox.say(`Sait ${this.enemy.reward} kolikkoa! Kolikoita yhteensä: ${game.coins}.`);
+      yield* textBox.say(`You defeated ${this.enemy.name}!`);
+      yield* textBox.say(`You got ${this.enemy.reward} coins! Coins in total: ${game.coins}.`);
       if (this.enemy.onWin) yield* this.enemy.onWin();
     } else if (this.kind === 'boss') {   // MEGA GRAVENDER beaten for good
       game.megaBossBeaten = true;
       game.coins += BOSS_REWARD;
-      yield* textBox.say(`Voitit ${this.foe.name}${/[AEIOUYÄÖ]$/.test(this.foe.name) ? "n" : "in"}! Kellotorni on taas hiljainen.`);
-      yield* textBox.say(`Sait ${BOSS_REWARD} kolikkoa! Kolikoita yhteensä: ${game.coins}.`);
+      yield* textBox.say(`You defeated ${this.foe.name}! The bell tower is quiet again.`);
+      yield* textBox.say(`You got ${BOSS_REWARD} coins! Coins in total: ${game.coins}.`);
       this.flash = 6;
-      yield* textBox.say('MEGA GRAVENDER jätti jälkeensä hehkuvan kiven... Sait MEGA GRAVENDERITEN!');
-      yield* textBox.say('Sen avulla GRAVENDER voi mega-kehittyä REPUSTA neljäksi tunniksi, kerran kolmessa päivässä.');
+      yield* textBox.say('MEGA GRAVENDER left a glowing stone behind... You got the MEGA GRAVENDERITE!');
+      yield* textBox.say('With it, GRAVENDER can mega evolve from the BAG for four hours, once every three days.');
     } else {
       const coins = SPECIES[this.foe.species].coins;
       game.coins += coins;
-      yield* textBox.say(`Sait ${coins} kolikkoa! Kolikoita yhteensä: ${game.coins}.`);
+      yield* textBox.say(`You got ${coins} coins! Coins in total: ${game.coins}.`);
     }
     const sp = SPECIES[me.species];
     if ((sp.evolveTo || sp.evolveOptions) && me.level >= sp.evolveAt) yield* this.evolve(me);
@@ -2680,11 +2680,11 @@ const battle = {
     if (!this.menu) return;
     if (this.menu.type === 'main') {
       drawBox(136, 112, 104, 48);
-      drawText(ctx, 'TAISTELE', 158, 115);
-      if (this.kind === 'boss') drawText(ctx, 'KELLO', 158, 125, '#8a5a2c');   // ring the church bell instead of throwing a ball
-      else { drawText(ctx, 'PALLO', 158, 125); drawTextRight(ctx, 'X' + totalBalls(), 230, 125, '#586070'); }
-      drawText(ctx, 'VAIHDA', 158, 135);
-      drawText(ctx, 'PAKENE', 158, 145);
+      drawText(ctx, 'FIGHT', 158, 115);
+      if (this.kind === 'boss') drawText(ctx, 'BELL', 158, 125, '#8a5a2c');   // ring the church bell instead of throwing a ball
+      else { drawText(ctx, 'BALL', 158, 125); drawTextRight(ctx, 'X' + totalBalls(), 230, 125, '#586070'); }
+      drawText(ctx, 'SWITCH', 158, 135);
+      drawText(ctx, 'RUN', 158, 145);
       drawText(ctx, '►', 147, 115 + this.menu.index * 10, '#e04838');
     } else {
       drawBox(0, 112, 152, 48);
@@ -2694,7 +2694,7 @@ const battle = {
       const m = this.me.moves[this.menu.index] || this.me.moves[0];
       drawBox(152, 112, 88, 48);
       drawText(ctx, 'PP', 161, 121); drawTextRight(ctx, `${m.left}/${m.pp}`, 231, 121);
-      drawText(ctx, 'VOIMA', 161, 137); drawTextRight(ctx, m.powerText || String(m.power), 231, 137);
+      drawText(ctx, 'POWER', 161, 137); drawTextRight(ctx, m.powerText || String(m.power), 231, 137);
     }
   },
 

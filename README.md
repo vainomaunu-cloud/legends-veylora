@@ -2,6 +2,8 @@
 
 Pieni vanhan ajan otuspeli. Kävelet metsässä, ja puskista voi hypätä villi otus. Aloitat tuliotus **DUCKONDAlla**, jota ei saa mistään muualta. Taistelut ovat vuoropohjaisia. Voitoista saa kolikoita, joilla **HOITOLASTA** ostetaan **PYYDYSPALLOJA** otusten nappaamiseen.
 
+**Pelin kieli on englanti.** Kaikki pelin tekstit (valikot, kyltit, puheet, taistelut, reppu, kokoelma ja PC) ovat englanniksi. Tämä suunnitelma on kirjoitettu suomeksi, joten siinä paikoilla on suomenkieliset nimet. Pelissä ne ovat: HOITOLA = HEALING CENTER, PROFESSORI KOIVU = PROFESSOR BIRCH, PYYDYSPALLO = CATCH BALL, PUSKAMETSÄ = BUSH FOREST, VEYLORAN KYLÄ = VEYLORA VILLAGE, MAATILA = FARM, HYUJAL METSÄ = HYUJAL FOREST, HAUTAUSMAA = GRAVEYARD, SAARIMERI = ISLAND SEA, PIKKUSAARI = LITTLE ISLAND, REGI TEMPPELI = REGI TEMPLE, MADONREIKÄ = WORMHOLE, OLYMPOKSEN NIITTY = OLYMPOS MEADOW, ULTRA PEDOT = ULTRA BEASTS, TYHJÄ TM = BLANK TM ja kokoelma = COLLECTION.
+
 ## Versiot: LEGENDS VEYLORA ja LEGENDS OLYMPOS
 
 Kun peli avataan, valitaan ensin versio:

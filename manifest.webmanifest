@@ -1,7 +1,7 @@
 {
   "name": "Legends Veylora",
   "short_name": "Veylora",
-  "description": "Pieni otuspeli: kävele, taistele ja nappaa otuksia.",
+  "description": "A small creature game: walk, battle and catch creatures.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

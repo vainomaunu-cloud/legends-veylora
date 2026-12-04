@@ -4,7 +4,7 @@
 // Keyboard: arrows move, Z / Enter opens and closes details, X / Esc goes back / closes.
 window.dexOpen = false;
 
-const DEX_STATS = [['hp', 'HP'], ['atk', 'HYÖKKÄYS'], ['def', 'PUOLUSTUS'], ['spa', 'ERIKOISHYÖKK.'], ['spd', 'ERIKOISPUOL.'], ['spe', 'NOPEUS']];
+const DEX_STATS = [['hp', 'HP'], ['atk', 'ATTACK'], ['def', 'DEFENSE'], ['spa', 'SP. ATTACK'], ['spd', 'SP. DEFENSE'], ['spe', 'SPEED']];
 
 const dexScreen = {
   el: null,
@@ -44,15 +44,15 @@ const dexScreen = {
   whereFound(id) {
     const out = [];
     for (const m of Object.values(MAPS)) {
-      for (const e of m.encounters || []) if (e.species === id) out.push(`${m.name}: ${m.encounterTiles ? 'kivellä' : 'puskat'} ${String(+(e.chance * 100).toFixed(1)).replace('.', ',')} %`);
-      for (const e of m.fishing || []) if (e.species === id) out.push(`${m.name}: kalastus ${Math.round(e.chance * 100)} %`);
-      for (const e of m.surfEncounters || []) if (e.species === id) out.push(`${m.name}: ratsastaessa SERPENALGElla vedessä ${Math.round(e.chance * 100)} %`);
+      for (const e of m.encounters || []) if (e.species === id) out.push(`${m.name}: ${m.encounterTiles ? 'on the rock' : 'bushes'} ${String(+(e.chance * 100).toFixed(1))} %`);
+      for (const e of m.fishing || []) if (e.species === id) out.push(`${m.name}: fishing ${Math.round(e.chance * 100)} %`);
+      for (const e of m.surfEncounters || []) if (e.species === id) out.push(`${m.name}: riding a SERPENALGE in the water ${Math.round(e.chance * 100)} %`);
       if (m.wanderers) {   // walking around on the map: its share of the creatures there
         const tot = m.wanderers.species.reduce((a, s) => a + s.weight, 0);
-        for (const e of m.wanderers.species) if (e.species === id) out.push(`${m.name}: kävelee kartalla (${Math.round(e.weight / tot * 100)} % otuksista)`);
+        for (const e of m.wanderers.species) if (e.species === id) out.push(`${m.name}: walks around the map (${Math.round(e.weight / tot * 100)} % of the creatures)`);
       }
-      if (m.palmBirds && m.palmBirds.species === id) out.push(`${m.name}: palmujen päällä`);
-      if ((m.regis || []).includes(id)) out.push(`${m.name}: jalustalla (LV50)`);
+      if (m.palmBirds && m.palmBirds.species === id) out.push(`${m.name}: on top of the palms`);
+      if ((m.regis || []).includes(id)) out.push(`${m.name}: on a pedestal (LV50)`);
     }
     return out;
   },
@@ -60,16 +60,16 @@ const dexScreen = {
   evolution(id) {
     const sp = SPECIES[id], parts = [];
     const from = Object.keys(SPECIES).find(k => SPECIES[k].evolveTo === id || (SPECIES[k].evolveOptions || []).some(g => g.includes(id)));
-    if (from) parts.push(`Kehittyy ${SPECIES[from].name}ista tasolla ${SPECIES[from].evolveAt}`);
-    if (sp.evolveTo) parts.push(`Kehittyy ${SPECIES[sp.evolveTo].name}iksi tasolla ${sp.evolveAt}`);
+    if (from) parts.push(`Evolves from ${SPECIES[from].name} at level ${SPECIES[from].evolveAt}`);
+    if (sp.evolveTo) parts.push(`Evolves into ${SPECIES[sp.evolveTo].name} at level ${sp.evolveAt}`);
     if (sp.evolveOptions) {   // DOSOLO: one of the groups at random
-      const names = sp.evolveOptions.map(g => (g.length > 1 ? `joksikin ${g.length} BALDUOsta` : SPECIES[g[0]].name + 'ksi'));
-      parts.push(`Kehittyy tasolla ${sp.evolveAt} sattumanvaraisesti: ${names.slice(0, -1).join(', ')} tai ${names[names.length - 1]}`);
+      const names = sp.evolveOptions.map(g => (g.length > 1 ? `one of ${g.length} BALDUOs` : SPECIES[g[0]].name));
+      parts.push(`Evolves at level ${sp.evolveAt} into a random one: ${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`);
     }
     return parts;
   },
 
-  difficulty(r) { return r >= 0.6 ? 'helppo' : r >= 0.45 ? 'keskitaso' : r >= 0.3 ? 'vaikea' : r >= 0.2 ? 'hyvin vaikea' : 'erittäin vaikea'; },
+  difficulty(r) { return r >= 0.6 ? 'easy' : r >= 0.45 ? 'medium' : r >= 0.3 ? 'hard' : r >= 0.2 ? 'very hard' : 'extremely hard'; },
 
   render() {
     const all = this.list(), got = all.filter(id => this.has(id)).length;
@@ -86,13 +86,13 @@ const dexScreen = {
         </button>`;
     }).join('');
     this.el.innerHTML = `
-      <div class="dexWin" role="dialog" aria-label="KOKOELMA">
+      <div class="dexWin" role="dialog" aria-label="COLLECTION">
         <div class="dexHead">
-          <div><div class="dexTitle">📖 KOKOELMA</div><div class="dexSub">Napattu ${got}/${all.length}${game.world === 'olympos' ? '' : ` · ${charm} · ${beastCharm}`}</div></div>
-          <button type="button" data-close>Sulje ✕</button>
+          <div><div class="dexTitle">📖 COLLECTION</div><div class="dexSub">Caught ${got}/${all.length}${game.world === 'olympos' ? '' : ` · ${charm} · ${beastCharm}`}</div></div>
+          <button type="button" data-close>Close ✕</button>
         </div>
         <div class="dexBar"><div style="width:${all.length ? Math.round(got / all.length * 100) : 0}%"></div></div>
-        ${all.length ? `<div class="dexGrid">${cards}</div>` : '<p class="dexEmpty">Täällä ei ole vielä otuksia.</p>'}
+        ${all.length ? `<div class="dexGrid">${cards}</div>` : '<p class="dexEmpty">There are no creatures here yet.</p>'}
         ${this.detail ? this.detailHtml(this.detail) : ''}
       </div>`;
     const c = this.el.querySelector('.dexCard.cur');
@@ -103,10 +103,10 @@ const dexScreen = {
     const sp = SPECIES[id], i = this.list().indexOf(id), known = this.has(id);
     if (!known) {
       return `<div class="dexDetail"><div class="dexCardBig">
-          <button type="button" class="dexBack" data-back>← Takaisin</button>
+          <button type="button" class="dexBack" data-back>← Back</button>
           <div class="dexBigImg unknown"><img src="${this.img(id)}" alt=""></div>
           <div class="dexBigName">#${String(i + 1).padStart(2, '0')} ???</div>
-          <p class="dexNote">Et ole vielä napannut tätä otusta. Nappaa tai kehitä se, niin näet sen tiedot!</p>
+          <p class="dexNote">You have not caught this creature yet. Catch it or evolve into it to see its details!</p>
         </div></div>`;
     }
     const stats = DEX_STATS.map(([k, label]) => `
@@ -116,15 +116,15 @@ const dexScreen = {
     const evo = this.evolution(id);
     const shinyOk = !!IMG['shiny_' + sp.sprites.front];
     return `<div class="dexDetail"><div class="dexCardBig">
-        <button type="button" class="dexBack" data-back>← Takaisin</button>
+        <button type="button" class="dexBack" data-back>← Back</button>
         <div class="dexBigImg${this.shinyView ? ' shiny' : ''}"><img src="${this.img(id, this.shinyView)}" alt="${sp.name}"></div>
-        ${shinyOk ? `<button type="button" class="dexShinyBtn" data-shiny>${this.shinyView ? 'Näytä tavallinen' : '✦ Näytä kiiltävä'}</button>` : ''}
+        ${shinyOk ? `<button type="button" class="dexShinyBtn" data-shiny>${this.shinyView ? 'Show normal' : '✦ Show shiny'}</button>` : ''}
         <div class="dexBigName">#${String(i + 1).padStart(2, '0')} ${sp.name}${sp.legendary ? ' <span class="dexTag">REGI</span>' : ''}</div>
-        <div class="dexSection"><h5>Ominaisuudet</h5>${stats}</div>
-        <div class="dexSection"><h5>Liikkeet</h5><div class="dexMoves">${moves}</div></div>
-        ${evo.length ? `<div class="dexSection"><h5>Kehitys</h5>${evo.map(t => `<div class="dexLine">${t}</div>`).join('')}</div>` : ''}
-        <div class="dexSection"><h5>Mistä löytää</h5>${where.length ? where.map(t => `<div class="dexLine">${t}</div>`).join('') : '<div class="dexLine">Vain kehittämällä</div>'}</div>
-        <div class="dexSection dexSmall">Voitosta ${sp.coins || 0} kolikkoa · nappaus: ${this.difficulty(sp.catchRate)}</div>
+        <div class="dexSection"><h5>Stats</h5>${stats}</div>
+        <div class="dexSection"><h5>Moves</h5><div class="dexMoves">${moves}</div></div>
+        ${evo.length ? `<div class="dexSection"><h5>Evolution</h5>${evo.map(t => `<div class="dexLine">${t}</div>`).join('')}</div>` : ''}
+        <div class="dexSection"><h5>Where to find</h5>${where.length ? where.map(t => `<div class="dexLine">${t}</div>`).join('') : '<div class="dexLine">Only by evolving</div>'}</div>
+        <div class="dexSection dexSmall">${sp.coins || 0} coins for a win · catching: ${this.difficulty(sp.catchRate)}</div>
       </div></div>`;
   },
 

@@ -189,7 +189,7 @@ function loadAssets() {
   return Promise.all(Object.entries(SPRITES).map(([key, src]) => new Promise((resolve, reject) => {
     const im = new Image();
     im.onload = () => { IMG[key] = im; resolve(); };
-    im.onerror = () => reject(new Error('Kuvaa ei löytynyt: ' + src));
+    im.onerror = () => reject(new Error('Picture not found: ' + src));
     im.src = src + (window.GAME_VERSION ? '?v=' + window.GAME_VERSION : '');   // new pictures load right after an update
   })));
 }

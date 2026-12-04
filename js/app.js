@@ -30,7 +30,7 @@
       prompt = null;
       btn.hidden = true;
     } else if (ios) {
-      alert('Asenna peli iPhonelle tai iPadille:\n1. Napauta Safarin Jaa-painiketta (neliö ja nuoli ylös).\n2. Valitse "Lisää Koti-valikkoon".\n3. Napauta "Lisää". Peli tulee kotinäytölle omaksi sovellukseksi.');
+      alert('Install the game on iPhone or iPad:\n1. Tap the Share button in Safari (a square with an arrow up).\n2. Choose "Add to Home Screen".\n3. Tap "Add". The game appears on the home screen as its own app.');
     }
   });
   btn.addEventListener('pointerdown', e => e.stopPropagation());

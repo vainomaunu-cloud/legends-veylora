@@ -77,7 +77,7 @@ function endBattle(result) {
     game.view = 'overworld';
     game.locked = false;
     music.play(overworld.map.music);
-    if (result === 'lose') overworld.say(`Otuksesi lepäsivät ${CENTER_NAME}ssa ja ovat taas täysissä voimissa.`);
+    if (result === 'lose') overworld.say(`Your creatures rested at the ${CENTER_NAME} and are at full strength again.`);
     yield* tween(20, k => { game.fade = 1 - k; });
     game.fade = 0;
     saveGame.save(true);
@@ -125,10 +125,10 @@ function startGame() {
     game.locked = false;
     saveGame.save();
     const starter = game.party[0];
-    if (game.world === 'olympos') overworld.say(`Tervetuloa LEGENDS OLYMPOKSEEN! Seikkailusi alkaa ruohoiselta niityltä. Mene ensin ${PROF_NAME}N LABORATORIOON niityn koillisnurkkaan, niin saat ensimmäisen otuksesi!`);
-    else overworld.say(`Tervetuloa Puskametsään! Kumppanisi on DUCKONDA.` +
-      (starter.shiny ? ' Vau, se on KIILTÄVÄ! Sellainen on vain joka kymmenennellä.' : '') +
-      ` Kävele puskissa, niin villejä otuksia hyppää esiin. Voitoista saa kolikoita, ja ${CENTER_NAME}sta voi ostaa palloja otusten nappaamiseen.`);
+    if (game.world === 'olympos') overworld.say(`Welcome to LEGENDS OLYMPOS! Your adventure starts on a grassy meadow. First go to ${PROF_NAME}'S LABORATORY in the north-east corner of the meadow to get your first creature!`);
+    else overworld.say(`Welcome to the BUSH FOREST! Your partner is DUCKONDA.` +
+      (starter.shiny ? ' Wow, it is SHINY! Only one in ten gets one like that.' : '') +
+      ` Walk in the bushes and wild creatures jump out. You get coins for winning, and you can buy balls at the ${CENTER_NAME} to catch creatures.`);
     yield* tween(20, k => { game.fade = 1 - k; });
     game.fade = 0;
   })());
@@ -146,7 +146,7 @@ function pixelRound(x, y, w, h, color) {
   ctx.fillRect(x, y + inset.length, w, h - inset.length * 2);
   inset.forEach((d, i) => { ctx.fillRect(x + d, y + i, w - d * 2, 1); ctx.fillRect(x + d, y + h - 1 - i, w - d * 2, 1); });
 }
-const SLOT_OPTIONS = ['JATKA', 'NIMEÄ', 'POISTA', 'TAKAISIN'];
+const SLOT_OPTIONS = ['CONTINUE', 'RENAME', 'DELETE', 'BACK'];
 const shortDate = t => { const d = new Date(t); return `${d.getDate()}.${d.getMonth() + 1}. ${clockTime(t)}`; };
 
 const title = {
@@ -167,7 +167,7 @@ const title = {
   },
   startNew() {
     this.mode = 'naming'; this.namingFrom = 'main';
-    askName('Anna uudelle pelille nimi', saveGame.defaultName(), name => {
+    askName('Name your new game', saveGame.defaultName(), name => {
       if (name) newGame(name); else this.mode = 'main';
     });
   },
@@ -205,7 +205,7 @@ const title = {
         if (this.index === 0) continueGame(g);
         else if (this.index === 1) {
           this.mode = 'naming'; this.namingFrom = 'slot';
-          askName('Uusi nimi pelille', g.name, name => {
+          askName('New name for the game', g.name, name => {
             if (name) saveGame.rename(g.id, name);
             this.refresh(); this.mode = 'slot';
           });
@@ -244,13 +244,13 @@ const title = {
     }
     if (this.games.length) {
       drawBox(36, 110, 168, 44);
-      drawText(ctx, 'JATKA', 86, 116); drawText(ctx, 'UUSI PELI', 86, 130);
+      drawText(ctx, 'CONTINUE', 86, 116); drawText(ctx, 'NEW GAME', 86, 130);
       drawText(ctx, '►', 76, 116 + this.index * 14, '#e04838');
       const n = this.games.length;
-      drawTextCenter(ctx, `${n} ${n === 1 ? 'PELI' : 'PELIÄ'} TALLESSA`, W / 2, 143, '#586070');
+      drawTextCenter(ctx, `${n} ${n === 1 ? 'GAME' : 'GAMES'} SAVED`, W / 2, 143, '#586070');
     } else if (Math.floor(game.t / 30) % 2 === 0) {
       drawBox(W / 2 - 34, 122, 68, 17);
-      drawTextCenter(ctx, document.body.classList.contains('touch') ? 'PAINA A' : 'PAINA Z', W / 2, 127);
+      drawTextCenter(ctx, document.body.classList.contains('touch') ? 'PRESS A' : 'PRESS Z', W / 2, 127);
     }
   },
 
@@ -265,7 +265,7 @@ const title = {
       ctx.fillStyle = (game.t + i * 17) % 120 < 60 ? '#3a3a4a' : '#2a2a36';
       ctx.fillRect(x, y, 1, 1);
     }
-    drawTextCenter(ctx, 'VALITSE PELI', W / 2, 9, '#e6e9f2');
+    drawTextCenter(ctx, 'CHOOSE GAME', W / 2, 9, '#e6e9f2');
 
     const cards = [
       { x: 14, name: 'VEYLORA', color: '#4fd02a', dark: '#2a8a14', deco: 'grass' },
@@ -310,7 +310,7 @@ const title = {
         for (let k = 0; k < 4; k++) ctx.fillRect(ax - k, ay + k, k * 2 + 1, 1);
       }
     });
-    if (Math.floor(game.t / 30) % 2 === 0) drawTextCenter(ctx, document.body.classList.contains('touch') ? 'NUOLET JA A' : 'NUOLET JA Z', W / 2, H - 9, '#8890a0');
+    if (Math.floor(game.t / 30) % 2 === 0) drawTextCenter(ctx, document.body.classList.contains('touch') ? 'ARROWS AND A' : 'ARROWS AND Z', W / 2, H - 9, '#8890a0');
   },
 
   // LEGENDS OLYMPOS title: a grassy meadow under the sky (no VEYLORA creatures)
@@ -327,7 +327,7 @@ const title = {
   // the list of saved games, with the game menu / delete question on top
   drawList() {
     drawBox(6, 4, 228, 152);
-    drawTextCenter(ctx, 'VALITSE PELI', W / 2, 10, '#c07020');
+    drawTextCenter(ctx, 'CHOOSE GAME', W / 2, 10, '#c07020');
     const n = this.games.length, page = Math.floor(this.pick / TITLE_PER_PAGE), pages = Math.ceil(n / TITLE_PER_PAGE);
     for (let r = 0; r < TITLE_PER_PAGE; r++) {
       const i = page * TITLE_PER_PAGE + r, g = this.games[i];
@@ -341,7 +341,7 @@ const title = {
       drawTextRight(ctx, shortDate(g.data.time), 224, y, '#8890a0');
       drawText(ctx, saveGame.summary(g.data), 26, y + 11, '#586070');
     }
-    drawTextCenter(ctx, pages > 1 ? `SIVU ${page + 1}/${pages}  (VASEN/OIKEA)` : 'B: TAKAISIN', W / 2, 140, '#8890a0');
+    drawTextCenter(ctx, pages > 1 ? `PAGE ${page + 1}/${pages}  (LEFT/RIGHT)` : 'B: BACK', W / 2, 140, '#8890a0');
     if (this.mode === 'slot' || (this.mode === 'naming')) {
       // beside the chosen game, on the right where its date is
       const r = this.pick % TITLE_PER_PAGE, by = r < 2 ? 24 + r * 28 + 22 : 24 + r * 28 - 60;
@@ -351,9 +351,9 @@ const title = {
     } else if (this.mode === 'delete') {
       const g = this.games[this.pick];
       drawBox(20, 54, 200, 54);
-      drawTextCenter(ctx, `POISTETAANKO ${g.name}?`, W / 2, 60);
-      drawTextCenter(ctx, 'SITÄ EI VOI PALAUTTAA.', W / 2, 72, '#c03828');
-      drawText(ctx, 'KYLLÄ', 84, 90); drawText(ctx, 'EI', 138, 90);
+      drawTextCenter(ctx, `DELETE ${g.name}?`, W / 2, 60);
+      drawTextCenter(ctx, 'IT CANNOT BE UNDONE.', W / 2, 72, '#c03828');
+      drawText(ctx, 'YES', 84, 90); drawText(ctx, 'NO', 138, 90);
       drawText(ctx, '►', this.index === 0 ? 76 : 130, 90, '#e04838');
     }
   },
@@ -385,9 +385,9 @@ function render() {
     }
   }
   if (saveGame.flash > 0 && game.view === 'overworld' && !textBox.visible) {
-    const w = textWidth('TALLENNETTU') + 12;
+    const w = textWidth('SAVED') + 12;
     drawBox(W - w - 4, H - 19, w, 15);
-    drawText(ctx, 'TALLENNETTU', W - w + 2, H - 15, '#2f8a3a');
+    drawText(ctx, 'SAVED', W - w + 2, H - 15, '#2f8a3a');
   }
   if (game.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${game.fade})`; ctx.fillRect(0, 0, W, H); }
   if (game.white > 0) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(0, 0, W, H); }
@@ -412,4 +412,4 @@ loadAssets().then(() => {
   game.view = 'title';
   lastTime = performance.now();
   requestAnimationFrame(frame);
-}).catch(err => showError(err.message + '\nAvaa index.html samasta kansiosta, jossa moi.png ja sprites-kansio ovat.'));
+}).catch(err => showError(err.message + '\nOpen index.html from the same folder as moi.png and the sprites folder.'));

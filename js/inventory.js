@@ -23,22 +23,22 @@ const inventory = {
 
   // ----- mega evolution: GRAVENDER -> MEGA GRAVENDER for 4 hours, once every 3 days -----
   megaRow(m, i) {
-    if (m.megaUntil) return `<div class="invMega on">⚡ MEGA · palaa GRAVENDERiksi ${timeLeftText(m.megaUntil - Date.now())} päästä</div>`;
+    if (m.megaUntil) return `<div class="invMega on">⚡ MEGA · turns back into GRAVENDER in ${timeLeftText(m.megaUntil - Date.now())}</div>`;
     if (!MEGA_FORMS[m.species]) return '';
-    if (!hasMegaStone()) return '<div class="invMega">⚡ Mega-kehitykseen tarvitaan MEGA GRAVENDERITE (voita kellotornin peto)</div>';
+    if (!hasMegaStone()) return '<div class="invMega">⚡ Mega evolution needs the MEGA GRAVENDERITE (beat the beast in the bell tower)</div>';
     const wait = (game.megaNextAt || 0) - Date.now();
-    if (wait > 0) return `<div class="invMega">⚡ Mega-kehitys taas ${timeLeftText(wait)} päästä</div>`;
-    return `<div class="invMega"><button type="button" data-mega="${i}">⚡ MEGA-KEHITÄ (${MEGA_HOURS} h)</button></div>`;
+    if (wait > 0) return `<div class="invMega">⚡ Mega evolution again in ${timeLeftText(wait)}</div>`;
+    return `<div class="invMega"><button type="button" data-mega="${i}">⚡ MEGA EVOLVE (${MEGA_HOURS} h)</button></div>`;
   },
 
   megaClick(i) {
     const m = game.party[i];
     if (!m || !MEGA_FORMS[m.species] || !hasMegaStone()) return;
-    if (game.view === 'battle') { this.megaMsg = 'Mega-kehitys ei onnistu taistelun aikana.'; this.render(); return; }
+    if (game.view === 'battle') { this.megaMsg = 'You cannot mega evolve during a battle.'; this.render(); return; }
     if ((game.megaNextAt || 0) > Date.now()) return;
     const old = m.name;
     megaEvolve(m);
-    this.megaMsg = `${old} mega-kehittyi ${m.name}iksi! Se pysyy megana ${MEGA_HOURS} tuntia.`;
+    this.megaMsg = `${old} mega evolved into ${m.name}! It stays mega for ${MEGA_HOURS} hours.`;
     saveGame.save(true);
     this.render();
   },
@@ -53,31 +53,31 @@ const inventory = {
     if (t.msg) {
       body = `<p>${esc(t.msg)}</p><button type="button" data-tm="close">OK</button>`;
     } else if (t.i === undefined) {
-      body = '<p>Kenelle opetat FALSE SWIPEn?</p>' + game.party.map((m, i) => {
+      body = '<p>Who should learn FALSE SWIPE?</p>' + game.party.map((m, i) => {
         const knows = m.moves.some(x => x.id === 'falseswipe');
-        return `<button type="button" data-tm="mon" data-i="${i}"${knows ? ' disabled' : ''}>${esc(m.name)} LV${m.level}${knows ? ' (osaa jo)' : ''}</button>`;
-      }).join('') + '<button type="button" data-tm="close">Peruuta</button>';
+        return `<button type="button" data-tm="mon" data-i="${i}"${knows ? ' disabled' : ''}>${esc(m.name)} LV${m.level}${knows ? ' (knows it)' : ''}</button>`;
+      }).join('') + '<button type="button" data-tm="close">Cancel</button>';
     } else {
       const m = game.party[t.i];
-      body = `<p>${esc(m.name)} osaa jo 4 hyökkäystä. Minkä se unohtaa?</p>`
+      body = `<p>${esc(m.name)} already knows 4 moves. Which one should it forget?</p>`
         + m.moves.map((x, j) => `<button type="button" data-tm="forget" data-j="${j}">${esc(x.name)}</button>`).join('')
-        + '<button type="button" data-tm="close">Peruuta</button>';
+        + '<button type="button" data-tm="close">Cancel</button>';
     }
     return `<div class="invTeach">${body}</div>`;
   },
 
   tmClick(b) {
     const act = b.dataset.tm;
-    if (act === 'open') this.teach = game.view === 'battle' ? { msg: 'TM:ää ei voi käyttää taistelun aikana.' } : {};
+    if (act === 'open') this.teach = game.view === 'battle' ? { msg: 'You cannot use a TM during a battle.' } : {};
     else if (act === 'close') this.teach = null;
     else if (act === 'mon') {
       const i = +b.dataset.i, m = game.party[i];
-      if (m.moves.length < 4) { m.moves.push(newMove('falseswipe')); this.teach = { msg: `${m.name} oppi FALSE SWIPEn!` }; saveGame.save(true); }
+      if (m.moves.length < 4) { m.moves.push(newMove('falseswipe')); this.teach = { msg: `${m.name} learned FALSE SWIPE!` }; saveGame.save(true); }
       else this.teach = { i };
     } else if (act === 'forget') {
       const m = game.party[this.teach.i], j = +b.dataset.j, old = m.moves[j].name;
       m.moves[j] = newMove('falseswipe');
-      this.teach = { msg: `${m.name} unohti ${old}${/[AEIOUYÄÖ]$/.test(old) ? "n" : "in"} ja oppi FALSE SWIPEn!` };   // LOW KICKin, PSYCHICin, ENERGY BALLin
+      this.teach = { msg: `${m.name} forgot ${old} and learned FALSE SWIPE!` };
       saveGame.save(true);
     }
     this.render();
@@ -87,12 +87,12 @@ const inventory = {
 
   render() {
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const statusName = { par: 'Halvaantunut', psn: 'Myrkytetty', brn: 'Palovamma', slp: 'Nukkuu' };
+    const statusName = { par: 'Paralyzed', psn: 'Poisoned', brn: 'Burned', slp: 'Asleep' };
     let team;
     if (!game.party.length) {
       team = game.view !== 'title' && game.world === 'olympos'
-        ? '<p class="invNote">Sinulla ei ole vielä otuksia.</p>'
-        : '<p class="invNote">Aloita tai jatka peliä nähdäksesi tiimisi.</p>';
+        ? '<p class="invNote">You have no creatures yet.</p>'
+        : '<p class="invNote">Start or continue a game to see your team.</p>';
     } else {
       team = game.party.map((m, i) => {
         const sp = SPECIES[m.species];
@@ -117,18 +117,18 @@ const inventory = {
       }).join('');
     }
     this.el.innerHTML = `
-      <div class="invBox" role="dialog" aria-label="Reppu">
-        <div class="invHead"><span>🎒 Reppu</span><button type="button" data-close>Sulje ✕</button></div>
+      <div class="invBox" role="dialog" aria-label="Bag">
+        <div class="invHead"><span>🎒 Bag</span><button type="button" data-close>Close ✕</button></div>
         <div class="invItems">
-          <div class="invItem"><img src="sprites/ball.png" class="invBall" alt=""> PYYDYSPALLOT <b>${game.balls}</b></div>
-          <div class="invItem"><img src="sprites/great_ball.png" class="invBall" alt=""> GREAT PALLOT <b>${game.greatBalls}</b></div>
-          <div class="invItem"><img src="sprites/ultra_ball.png" class="invBall" alt=""> ULTRA PALLOT <b>${game.ultraBalls}</b></div>
-          <div class="invItem"><img src="sprites/master_ball.png" class="invBall" alt=""> MASTER PALLOT <b>${game.masterBalls}</b></div>
-          ${game.shards.length || game.shardsGiven ? `<div class="invItem"><img src="sprites/regi_shard.png" class="invBall" alt=""> REGI SHARDIT <b>${game.shardsGiven ? "annettu" : game.shards.length + "/" + SHARD_TOTAL}</b></div>` : ""}
-          ${game.emptyTMs ? `<div class="invItem"><img src="sprites/tm_empty.png" class="invBall" alt=""> TYHJÄT TM:T <b>${game.emptyTMs}</b></div>` : ""}
-          ${game.falseSwipeTM ? `<div class="invItem"><img src="sprites/tm_false_swipe.png" class="invBall" alt=""> FALSE SWIPE TM <button type="button" data-tm="open">Opeta</button></div>` : ""}
+          <div class="invItem"><img src="sprites/ball.png" class="invBall" alt=""> CATCH BALLS <b>${game.balls}</b></div>
+          <div class="invItem"><img src="sprites/great_ball.png" class="invBall" alt=""> GREAT BALLS <b>${game.greatBalls}</b></div>
+          <div class="invItem"><img src="sprites/ultra_ball.png" class="invBall" alt=""> ULTRA BALLS <b>${game.ultraBalls}</b></div>
+          <div class="invItem"><img src="sprites/master_ball.png" class="invBall" alt=""> MASTER BALLS <b>${game.masterBalls}</b></div>
+          ${game.shards.length || game.shardsGiven ? `<div class="invItem"><img src="sprites/regi_shard.png" class="invBall" alt=""> REGI SHARDS <b>${game.shardsGiven ? "given" : game.shards.length + "/" + SHARD_TOTAL}</b></div>` : ""}
+          ${game.emptyTMs ? `<div class="invItem"><img src="sprites/tm_empty.png" class="invBall" alt=""> BLANK TMS <b>${game.emptyTMs}</b></div>` : ""}
+          ${game.falseSwipeTM ? `<div class="invItem"><img src="sprites/tm_false_swipe.png" class="invBall" alt=""> FALSE SWIPE TM <button type="button" data-tm="open">Teach</button></div>` : ""}
           ${hasMegaStone() ? `<div class="invItem"><img src="sprites/mega_stone.png" class="invBall" alt=""> MEGA GRAVENDERITE <b>1</b></div>` : ""}
-          <div class="invItem">🪙 KOLIKOT <b>${game.coins}</b></div>
+          <div class="invItem">🪙 COINS <b>${game.coins}</b></div>
         </div>
         ${this.megaMsg ? `<p class="invMegaMsg">${this.megaMsg}</p>` : ''}
         ${this.tmPanel()}

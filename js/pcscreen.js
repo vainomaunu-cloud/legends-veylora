@@ -23,7 +23,7 @@ const pcScreen = {
     for (const k in held) held[k] = false;
     dirStack.length = 0;
     this.page = 0; this.sel = null; this.cur = { area: 'team', i: 0 };
-    this.msg = 'Raahaa otus toisen päälle, niin ne vaihtavat paikkaa.';
+    this.msg = 'Drag a creature onto another one to swap their places.';
     this.render();
     this.el.style.display = 'flex';
   },
@@ -42,34 +42,34 @@ const pcScreen = {
     const list = s => (s.area === 'team' ? game.party : game.pc);
     if (a.area === b.area) {                       // reorder inside the team or the box
       const l = list(a);
-      if (B) { l[a.i] = B; l[b.i] = A; this.msg = `${A.name} ja ${B.name} vaihtoivat paikkaa.`; }
-      else { l.splice(a.i, 1); l.push(A); this.msg = `${A.name} siirrettiin.`; }
+      if (B) { l[a.i] = B; l[b.i] = A; this.msg = `${A.name} and ${B.name} swapped places.`; }
+      else { l.splice(a.i, 1); l.push(A); this.msg = `${A.name} was moved.`; }
       return;
     }
     if (B) {                                       // PC <-> team swap
       list(a)[a.i] = B; list(b)[b.i] = A;
       const out = a.area === 'team' ? A : B, inn = a.area === 'team' ? B : A;
       healMon(out);
-      this.msg = `${inn.name} tuli tiimiin ja ${out.name} meni PC:hen.`;
+      this.msg = `${inn.name} joined the team and ${out.name} went to the PC.`;
     } else if (b.area === 'team') {                // PC -> empty team slot
-      if (game.party.length >= 6) { this.msg = 'Tiimi on täynnä.'; return; }
+      if (game.party.length >= 6) { this.msg = 'The team is full.'; return; }
       game.pc.splice(a.i, 1); game.party.push(A);
-      this.msg = `${A.name} liittyi tiimiin! (${game.party.length}/6)`;
+      this.msg = `${A.name} joined the team! (${game.party.length}/6)`;
     } else {                                       // team -> empty box slot
-      if (game.party.length <= 1) { this.msg = 'Tiimiin pitää jäädä vähintään yksi otus.'; return; }
+      if (game.party.length <= 1) { this.msg = 'At least one creature has to stay in the team.'; return; }
       game.party.splice(a.i, 1); healMon(A); game.pc.push(A);
-      this.msg = `${A.name} talletettiin PC:hen ja parannettiin.`;
+      this.msg = `${A.name} was stored in the PC and healed.`;
     }
   },
 
-  // release a creature for good (asked first with "Haluatko vapauttaa tämän otuksen?")
+  // release a creature for good (asked first with "Do you want to release this creature?")
   release(s) {
     const m = this.monAt(s);
     this.confirm = null; this.sel = null;
     if (!m) return;
-    if (s.area === 'team' && game.party.length <= 1) { this.msg = 'Tiimiin pitää jäädä vähintään yksi otus.'; return; }
+    if (s.area === 'team' && game.party.length <= 1) { this.msg = 'At least one creature has to stay in the team.'; return; }
     (s.area === 'team' ? game.party : game.pc).splice(s.i, 1);
-    this.msg = `${m.name} vapautettiin. Hei hei, ${m.name}!`;
+    this.msg = `${m.name} was released. Bye bye, ${m.name}!`;
   },
 
   askRelease() {
@@ -82,9 +82,9 @@ const pcScreen = {
   // tap (or Z) on a slot
   tap(s) {
     if (!this.sel) {
-      if (this.monAt(s)) { this.sel = s; this.msg = `${this.monAt(s).name} valittu. Valitse paikka, johon se siirretään, tai paina Vapauta (V).`; }
+      if (this.monAt(s)) { this.sel = s; this.msg = `${this.monAt(s).name} selected. Choose where to move it, or press Release (V).`; }
     } else {
-      if (this.sel.area === s.area && this.sel.i === s.i) this.msg = 'Valinta peruttu.';
+      if (this.sel.area === s.area && this.sel.i === s.i) this.msg = 'Selection cancelled.';
       else this.move(this.sel, s);
       this.sel = null;
     }
@@ -119,27 +119,27 @@ const pcScreen = {
     const box = Array.from({ length: PC_PER_BOX }, (_, i) => this.slotHtml('pc', base + i)).join('');
     const c = this.monAt(this.sel || this.cur);
     const info = c ? `${c.name}${c.shiny ? ' ★' : ''} · LV ${c.level} · HP ${c.hp}/${c.maxHp}` : '';
-    const releaseBtn = this.sel && c ? ' <button type="button" class="pcRelease" data-release>Vapauta</button>' : '';
+    const releaseBtn = this.sel && c ? ' <button type="button" class="pcRelease" data-release>Release</button>' : '';
     const r = this.confirm && this.monAt(this.confirm);
     const confirmBox = r ? `
         <div class="pcConfirm"><div class="pcAsk">
-          <div class="pcAskTitle">Haluatko vapauttaa tämän otuksen?</div>
+          <div class="pcAskTitle">Do you want to release this creature?</div>
           <div class="pcAskMon"><img src="${IMG[spriteKey(r, SPECIES[r.species].sprites.front)].src}" alt="">
             <b>${r.name}${r.shiny ? ' ★' : ''}</b> LV ${r.level}</div>
-          <div class="pcAskNote">Vapautettua otusta ei saa takaisin.${SPECIES[r.species].legendary ? ' Se ei palaa REGI TEMPPELIIN.' : ''}</div>
-          <div class="pcAskBtns"><button type="button" data-yes class="${this.confirmYes ? 'on' : ''}">KYLLÄ</button>
-            <button type="button" data-no class="${this.confirmYes ? '' : 'on'}">EI</button></div>
+          <div class="pcAskNote">A released creature cannot be brought back.${SPECIES[r.species].legendary ? ' It will not return to the REGI TEMPLE.' : ''}</div>
+          <div class="pcAskBtns"><button type="button" data-yes class="${this.confirmYes ? 'on' : ''}">YES</button>
+            <button type="button" data-no class="${this.confirmYes ? '' : 'on'}">NO</button></div>
         </div></div>` : '';
     const many = this.pages() > 1;
     this.el.innerHTML = `
       <div class="pcWin" role="dialog" aria-label="PC">
-        <div class="pcHead"><span>💻 ${CENTER_NAME}N PC</span><button type="button" data-close>Sulje ✕</button></div>
+        <div class="pcHead"><span>💻 ${CENTER_NAME} PC</span><button type="button" data-close>Close ✕</button></div>
         <div class="pcMain">
-          <div class="pcCol"><div class="pcLabel">TIIMI ${game.party.length}/6</div>${team}</div>
+          <div class="pcCol"><div class="pcLabel">TEAM ${game.party.length}/6</div>${team}</div>
           <div class="pcCol">
             <div class="pcLabel pcBoxHead">
               ${many ? '<button type="button" data-page="-1">◀</button>' : ''}
-              <span>LAATIKKO ${many ? `${this.page + 1}/${this.pages()}` : ''} · ${game.pc.length} otusta</span>
+              <span>BOX ${many ? `${this.page + 1}/${this.pages()}` : ''} · ${game.pc.length} ${game.pc.length === 1 ? 'creature' : 'creatures'}</span>
               ${many ? '<button type="button" data-page="1">▶</button>' : ''}
             </div>
             <div class="pcGrid">${box}</div>
@@ -175,7 +175,7 @@ const pcScreen = {
       if (e.target.closest('[data-close]')) { this.close(); return; }
       if (e.target.closest('[data-release]')) { this.askRelease(); return; }
       if (e.target.closest('[data-yes]')) { this.release(this.confirm); this.render(); return; }
-      if (e.target.closest('[data-no]')) { this.confirm = null; this.sel = null; this.msg = 'Otusta ei vapautettu.'; this.render(); return; }
+      if (e.target.closest('[data-no]')) { this.confirm = null; this.sel = null; this.msg = 'The creature was not released.'; this.render(); return; }
       const p = e.target.closest('[data-page]');
       if (p) {
         this.page = (this.page + +p.dataset.page + this.pages()) % this.pages();
@@ -236,12 +236,12 @@ const pcScreen = {
       if (!this.isOpen) return;
       e.preventDefault();
       if (e.repeat && (e.code === 'KeyZ' || e.code === 'Enter' || e.code === 'Space')) return;
-      if (this.confirm) {   // "Haluatko vapauttaa tämän otuksen?": arrows pick KYLLÄ / EI, Z confirms, X / Esc = EI
+      if (this.confirm) {   // "Do you want to release this creature?": arrows pick KYLLÄ / EI, Z confirms, X / Esc = EI
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) { this.confirmYes = !this.confirmYes; this.render(); }
         else if (e.code === 'KeyZ' || e.code === 'Enter' || e.code === 'Space') {
-          if (this.confirmYes) this.release(this.confirm); else { this.confirm = null; this.sel = null; this.msg = 'Otusta ei vapautettu.'; }
+          if (this.confirmYes) this.release(this.confirm); else { this.confirm = null; this.sel = null; this.msg = 'The creature was not released.'; }
           this.render();
-        } else if (e.code === 'KeyX' || e.code === 'Escape' || e.code === 'Backspace') { this.confirm = null; this.sel = null; this.msg = 'Otusta ei vapautettu.'; this.render(); }
+        } else if (e.code === 'KeyX' || e.code === 'Escape' || e.code === 'Backspace') { this.confirm = null; this.sel = null; this.msg = 'The creature was not released.'; this.render(); }
         return;
       }
       const c = this.cur;
@@ -249,7 +249,7 @@ const pcScreen = {
       if (e.code === 'Escape') { this.close(); return; }
       if (e.code === 'KeyV' || e.code === 'Delete') { this.askRelease(); return; }
       if (e.code === 'KeyX' || e.code === 'Backspace') {
-        if (this.sel) { this.sel = null; this.msg = 'Valinta peruttu.'; this.render(); } else this.close();
+        if (this.sel) { this.sel = null; this.msg = 'Selection cancelled.'; this.render(); } else this.close();
         return;
       }
       if (e.code === 'KeyZ' || e.code === 'Enter' || e.code === 'Space') { this.tap(c); return; }

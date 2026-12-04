@@ -31,7 +31,7 @@ const saveGame = {
       if (!old) return;
       const id = this.newId();
       localStorage.setItem(slotKey(id), JSON.stringify(old));
-      this.writeSlots([{ id, name: 'PELI 1', time: old.time || Date.now() }]);
+      this.writeSlots([{ id, name: 'GAME 1', time: old.time || Date.now() }]);
       localStorage.removeItem(SAVE_KEY);
     } catch (e) { /* storage blocked */ }
   },
@@ -76,8 +76,8 @@ const saveGame = {
   // a free default name: PELI 1, PELI 2, ...
   defaultName() {
     const names = new Set(this.slots().map(s => s.name));
-    let n = 1; while (names.has('PELI ' + n)) n++;
-    return 'PELI ' + n;
+    let n = 1; while (names.has('GAME ' + n)) n++;
+    return 'GAME ' + n;
   },
 
   // only while walking around: never in the middle of a battle or a transition
@@ -106,7 +106,7 @@ const saveGame = {
     if (s) s.time = d.time; else l.push({ id: this.slotId, name: this.slotName, time: d.time });
     this.writeSlots(l);
     if (show) this.flash = 90;
-    showSaveMsg(`${this.slotName}: tallennettu klo ${clockTime(d.time)}`);
+    showSaveMsg(`${this.slotName}: saved at ${clockTime(d.time)}`);
     return true;
   },
 
@@ -155,9 +155,9 @@ const saveGame = {
   // short text for the title screen, e.g. "DUCKONDA LV7 · 3 OTUSTA"
   summary(d) {
     const lead = d.party[0];
-    if (!lead) return 'EI VIELÄ OTUKSIA';
+    if (!lead) return 'NO CREATURES YET';
     const sp = SPECIES[lead.species];
-    return `${sp ? sp.name : '?'}${lead.shiny ? '★' : ''} LV${lead.level}  ${d.party.length} ${d.party.length === 1 ? 'OTUS' : 'OTUSTA'}`;
+    return `${sp ? sp.name : '?'}${lead.shiny ? '★' : ''} LV${lead.level}  ${d.party.length} ${d.party.length === 1 ? 'CREATURE' : 'CREATURES'}`;
   },
 };
 
@@ -175,7 +175,7 @@ function restoreMon(s) {
 }
 
 // ---------- the "Tallenna" button on the page ----------
-const clockTime = t => new Date(t).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+const clockTime = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 function showSaveMsg(text, bad = false) {
   const el = document.getElementById('saveMsg');
@@ -189,16 +189,16 @@ function showSaveMsg(text, bad = false) {
   if (!btn) return;
   btn.addEventListener('click', () => {
     btn.blur();   // so Space / Enter keep controlling the game, not the button
-    if (game.view === 'title' || (!game.party.length && game.world !== 'olympos')) { showSaveMsg('Aloita tai jatka peliä ensin.', true); return; }
-    if (game.view === 'battle') { showSaveMsg('Taistelun aikana ei voi tallentaa. Peli tallentuu taistelun jälkeen.', true); return; }
-    if (game.locked) { showSaveMsg('Odota hetki ja yritä uudelleen.', true); return; }
-    if (!saveGame.save(true)) showSaveMsg('Tallennus ei onnistunut (selain estää tallennuksen?).', true);
+    if (game.view === 'title' || (!game.party.length && game.world !== 'olympos')) { showSaveMsg('Start or continue a game first.', true); return; }
+    if (game.view === 'battle') { showSaveMsg('You cannot save during a battle. The game saves after the battle.', true); return; }
+    if (game.locked) { showSaveMsg('Wait a moment and try again.', true); return; }
+    if (!saveGame.save(true)) showSaveMsg('Saving failed (is the browser blocking it?).', true);
   });
   // keep touches on the button from reaching the game controls
   btn.addEventListener('pointerdown', e => e.stopPropagation());
   saveGame.migrate();
   const last = saveGame.list()[0];
-  if (last) showSaveMsg(`Viimeksi tallennettu: ${last.name} klo ${clockTime(last.data.time)}`);
+  if (last) showSaveMsg(`Last saved: ${last.name} at ${clockTime(last.data.time)}`);
 })();
 
 // ---------- naming a game: a small dialog with a text field (works with phone keyboards too) ----------
@@ -215,8 +215,8 @@ function askName(title, initial, done) {
     <form class="nameBox">
       <label for="nameInput">${title}</label>
       <input id="nameInput" type="text" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" enterkeyhint="done">
-      <div class="nameHint">Enintään ${NAME_MAX} merkkiä: kirjaimet, numerot ja välilyönti.</div>
-      <div class="nameBtns"><button type="button" data-cancel>Peruuta</button><button type="submit">OK</button></div>
+      <div class="nameHint">At most ${NAME_MAX} characters: letters, numbers and spaces.</div>
+      <div class="nameBtns"><button type="button" data-cancel>Cancel</button><button type="submit">OK</button></div>
     </form>`;
   document.body.appendChild(el);
   const input = el.querySelector('input');

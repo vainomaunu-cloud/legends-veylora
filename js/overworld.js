@@ -2,17 +2,17 @@
 // T tree  . grass  , grass2  = path  * flowers / small mushrooms  B bush  S sign
 // H healing center (HOITOLA, 3x3 tiles)  D center door  P start  M big glowing mushroom
 // X exit to another map (see `warps`)
-const CENTER_NAME = 'HOITOLA';
-const PROF_NAME = 'PROFESSORI KOIVU';   // LEGENDS OLYMPOS: gives you your first creature in the LABORATORIO
+const CENTER_NAME = 'HEALING CENTER';
+const PROF_NAME = 'PROFESSOR BIRCH';   // LEGENDS OLYMPOS: gives you your first creature in the LABORATORIO
 const STARTERS = ['deter', 'hephig', 'poscher'];   // the three LEGENDS OLYMPOS starters (grass, fire, water)
 // the wild OLYMPOS creatures you have caught (for the second MISSION: report your findings to the professor)
 const wildFinds = () => game.caught.filter(id => SPECIES[id] && SPECIES[id].world === 'olympos' && SPECIES[id].catchRate > 0);
-const BALL_NAME = 'PYYDYSPALLO';
+const BALL_NAME = 'CATCH BALL';
 const BALL_PRICE = 50;
 
 const MAPS = {
   forest: {
-    name: 'PUSKAMETSÄ',
+    name: 'BUSH FOREST',
     shard: { x: 24, y: 2 },   // one of the five REGI SHARDs lies here (picked up by walking onto it)
     tiles: 'tiles', rustle: 'bushRustle', shade: '#2a6a30', music: 'overworld',
     rows: [
@@ -51,12 +51,12 @@ const MAPS = {
       '18,0': { to: 'snow', x: 12, y: 18, dir: 'up' },
       '0,12': { to: 'town', x: 28, y: 10, dir: 'left' },
     },
-    sign: 'PUSKAMETSÄ\nPuskissa piileskelee AMPERITEja, ZUBUGeja, GOLBUGeja ja harvinaisia AMPEREEMeja. ' + CENTER_NAME + ' parantaa ja myy palloja. Etelään: HYUJAL METSÄ. Pohjoiseen: SNOW MOUNTAIN. Länteen: VEYLORAN KYLÄ.',
+    sign: 'BUSH FOREST\nAMPERITES, ZUBUGS, GOLBUGS and rare AMPEREEMS hide in the bushes. The ' + CENTER_NAME + ' heals and sells balls. South: HYUJAL FOREST. North: SNOW MOUNTAIN. West: VEYLORA VILLAGE.',
   },
   // a small village west of PUSKAMETSÄ: five houses, bushes (with creatures), flowers and a pond
   // K house (3x3, sprites/houses.png)  O house door (talk with Z)  ~ pond water  (Y wooden fence, unused now)
   town: {
-    name: 'VEYLORAN KYLÄ',
+    name: 'VEYLORA VILLAGE',
     npcs: ['tmcollector'],   // TM-KERÄILIJÄ: side quest for the FALSE SWIPE TM
     tiles: 'tilesTown', rustle: 'bushRustle', shade: '#2a6a30', music: 'overworld',
     rows: [
@@ -95,19 +95,19 @@ const MAPS = {
     },
     // what is said at each house door (x,y of the O tile)
     houseTexts: {
-      '5,5': 'Kylän vanhin avaa oven: "Tervetuloa VEYLORAN KYLÄÄN! Puskametsän puskissa piileskelee otuksia, joten pidä palloja aina mukana."',
-      '14,5': 'Ovi on lukossa. Ikkunasta näkyy hyllyllinen kiiltäviä PYYDYSPALLOJA...',
-      '23,5': 'Lapsi kurkistaa ovelta: "Isona minusta tulee maailman paras otuskouluttaja! Oletko jo käynyt REGI TEMPPELISSÄ?"',
-      '5,15': 'Kalastaja vilkuttaa ovelta: "Tässä lammessa ei asu otuksia. SAARIMERELLÄ nappaa paljon paremmin!"',
-      '23,15': 'Puutarhuri huikkaa: "Kylän puskiin on muuttanut HUMMIRDeja, SQUISHROOMeja ja jopa ramen-otuksia! Varo kun kuljet niiden läpi."',
+      '5,5': 'The village elder opens the door: "Welcome to VEYLORA VILLAGE! Creatures hide in the bushes of the BUSH FOREST, so always carry some balls."',
+      '14,5': 'The door is locked. Through the window you see a shelf full of shiny CATCH BALLS...',
+      '23,5': 'A child peeks out of the door: "When I grow up, I will be the best creature trainer in the world! Have you been to the REGI TEMPLE yet?"',
+      '5,15': 'A fisher waves from the door: "No creatures live in this pond. The fishing is much better at the ISLAND SEA!"',
+      '23,15': 'A gardener calls out: "HUMMIRDS, SQUISHROOMS and even ramen creatures have moved into the village bushes! Be careful when you walk through them."',
     },
-    sign: 'VEYLORAN KYLÄ\nPieni kylä PUSKAMETSÄN länsipuolella. Kylän puskissa piileskelee HUMMIRDeja, SQUISHROOMeja, SINIRAMENeja ja harvinaisia HUMMIRDINGeja ja POLTEARAMENeja. Itään: PUSKAMETSÄ. Länteen: MAATILA.',
+    sign: 'VEYLORA VILLAGE\nA small village west of the BUSH FOREST. HUMMIRDS, SQUISHROOMS, SINIRAMENS and rare HUMMIRDINGS and POLTEARAMENS hide in the village bushes. East: BUSH FOREST. West: FARM.',
   },
   // a farm west of VEYLORAN KYLÄ: a red barn, a corn field, a fenced cow pen with wandering cows and the farmer's house
   // N barn (4x3, sprites/barn.png, roof reaches one row up)  B corn (CORIL, CORNECHAUN and CORNELIVA hide in it)  M hay bale
   // Y fence  K/O farmer's house and its door
   farm: {
-    name: 'MAATILA',
+    name: 'FARM',
     shard: { x: 27, y: 3 },
     tiles: 'tilesFarm', rustle: 'cornRustle', shade: '#2a6a30', music: 'overworld',
     rows: [
@@ -143,14 +143,14 @@ const MAPS = {
     // cows wander inside the pen (inner area of the fence)
     cows: [{ x: 18, y: 4 }, { x: 23, y: 5 }, { x: 19, y: 7 }],
     cowPen: { x0: 16, y0: 3, x1: 25, y1: 7 },
-    barnText: 'Navetan iso ovi narisee... Sisällä tuoksuu heinä, ja parvella on pinottuja heinäpaaleja. Lehmät viettävät päivät ulkona aitauksessa.',
+    barnText: 'The big barn door creaks... It smells of hay inside, and bales are stacked in the loft. The cows spend their days outside in the pen.',
     houseTexts: {
-      '22,15': 'Maanviljelijä tervehtii ovelta: "Tervetuloa MAATILALLE! Maissi kasvaa hyvin tänä vuonna, ja lehmät antavat parasta maitoa koko VEYLORASSA!"',
+      '22,15': 'The farmer greets you at the door: "Welcome to the FARM! The corn is growing well this year, and the cows give the best milk in all of VEYLORA!"',
     },
-    sign: 'MAATILA\nNavetta, maissipelto ja lehmäaitaus. Maississa piileskelee CORILeja, CORNECHAUNeja, harvinaisia CORNELIVOja ja kummitteleva SCARGHOST! Aitaukseen pääsee portista. Itään: VEYLORAN KYLÄ.',
+    sign: 'FARM\nA barn, a corn field and a cow pen. CORILS, CORNECHAUNS, rare CORNELIVAS and a haunting SCARGHOST hide in the corn! The gate leads into the pen. East: VEYLORA VILLAGE.',
   },
   hyujal: {
-    name: 'HYUJAL METSÄ',
+    name: 'HYUJAL FOREST',
     shard: { x: 21, y: 15 },
     tiles: 'tilesHyujal', rustle: 'bushRustleHyujal', shade: '#3a1d6e', glow: true, music: 'hyujal',
     rows: [
@@ -185,13 +185,13 @@ const MAPS = {
       '12,0': { to: 'forest', x: 12, y: 18, dir: 'up' },
       '23,9': { to: 'grave', x: 1, y: 16, dir: 'right' },
     },
-    sign: 'HYUJAL METSÄ\nPuut ja sienet hohtavat... Liilojen puskien seassa piileskelee SQUISHROOMeja, myrkyllisiä SHROOCIDeja ja salaperäisiä PSISTIELejä. Varjoissa vaanii EYEVILejä ja niiden isoja EYEBALDONeja, ja joskus harvoin näkyy jopa PSIDUOCIPE! Itään: HAUTAUSMAA.',
+    sign: 'HYUJAL FOREST\nThe trees and mushrooms glow... SQUISHROOMS, poisonous SHROOCIDS and mysterious PSISTIELS hide among the lilac bushes. EYEVILS and their big EYEBALDONS lurk in the shadows, and once in a while even a PSIDUOCIPE shows up! East: GRAVEYARD.',
   },
   // snowy forest north of PUSKAMETSÄ (no creatures yet)
   // HAUTAUSMAA east of HYUJAL METSÄ: a big stone church at the top, four fenced grave plots, lanterns and candles, bare dead trees, drifting fog lights
   // C the big church (5x4 tiles, door in the middle of the bottom row)  G gravestone (rounded or a cross)  Y wrought-iron fence  M iron lantern  * candle  B dead bush (GRAVEYs hide in them)  T dead tree
   grave: {
-    name: 'HAUTAUSMAA',
+    name: 'GRAVEYARD',
     tiles: 'tilesGrave', rustle: 'graveRustle', shade: '#232a22', music: 'hyujal', wisps: true,
     npcs: ['priest'],   // KIRKKOHERRA by the church door: starts the MEGA GRAVENDER boss fight
     rows: [
@@ -229,8 +229,8 @@ const MAPS = {
       { species: 'gravender', chance: 0.10 },
     ],
     warps: { '0,16': { to: 'hyujal', x: 22, y: 9, dir: 'left' } },
-    churchText: 'Kirkon raskas puuovi on lukossa. Sisältä kuuluu hiljaista urkumusiikkia, ja värikkäät lasimaalaukset hehkuvat kynttilöiden valossa...',
-    sign: 'HAUTAUSMAA\nHiljainen hautausmaa HYUJAL METSÄN takana. Lyhdyt ja kynttilät palavat yötä päivää, ja sumussa leijuu kalpeita valoja... Kirkon vieressä kuivissa pensaissa piileskelee GRAVEYjä ja harvinaisia GRAVENDEReitä. Länteen: HYUJAL METSÄ.',
+    churchText: 'The heavy wooden church door is locked. Quiet organ music comes from inside, and the colourful stained glass windows glow in the candlelight...',
+    sign: 'GRAVEYARD\nA quiet graveyard behind the HYUJAL FOREST. Lanterns and candles burn night and day, and pale lights drift in the fog... GRAVEYS and rare GRAVENDERS hide in the dry bushes by the church. West: HYUJAL FOREST.',
   },
   snow: {
     name: 'SNOW MOUNTAIN',
@@ -269,12 +269,12 @@ const MAPS = {
       '12,19': { to: 'forest', x: 18, y: 1, dir: 'down' },
       '12,0': { to: 'temple', x: 11, y: 21, dir: 'up' },
     },
-    sign: 'SNOW MOUNTAIN\nKylmä tuuli puhaltaa vuorelta... Lumisissa puskissa piileskelee BINCHULCINeja, OVERCHILLejä ja harvinaisia UNDERCHILLejä. Lumessa höyryävät myös SINIRAMENit ja kuumat POLTEARAMENit. Polku ylös vie REGI TEMPPELIIN.',
+    sign: 'SNOW MOUNTAIN\nA cold wind blows from the mountain... BINCHULCINS, OVERCHILLS and rare UNDERCHILLS hide in the snowy bushes. SINIRAMENS and hot POLTEARAMENS steam in the snow too. The path up leads to the REGI TEMPLE.',
   },
   // purple-pink temple on top of SNOW MOUNTAIN: no bushes, no creatures, just statues
   // T wall (drawn as bricks, not trees)  A statue (2 tiles wide, AA)  E empty pedestal (EE)  M brazier with a pink flame  * glowing rune
   temple: {
-    name: 'REGI TEMPPELI',
+    name: 'REGI TEMPLE',
     tiles: 'tilesTemple', rustle: 'bushRustle', shade: '#2e1248', music: 'hyujal', walls: true, sparkle: true,
     // statues in reading order (left to right, top to bottom); each shows that creature in violet stone
     statues: ['psistiel', 'psiduocipe', 'moonorg', 'ampereem', 'duckonda', 'hummirding', 'underchill', 'serpenalge', 'golbug'],
@@ -309,12 +309,12 @@ const MAPS = {
     npcs: ['wormkeeper'],   // stands in front of the wormhole and wants the five REGI SHARDs
     wormholeTo: { to: 'space', x: 9, y: 21, dir: 'right' },
     warps: { '11,22': { to: 'snow', x: 12, y: 1, dir: 'down' } },
-    sign: 'REGI TEMPPELI\nVanha violetti temppeli vuoren huipulla. Patsaat esittävät metsien, vuorten ja meren otuksia. Perällä kolme jalustaa odottaa yhä patsaitaan... Täällä on hiljaista: ei puskia eikä villejä otuksia.',
+    sign: 'REGI TEMPLE\nAn old purple temple on top of the mountain. The statues show creatures of the forests, the mountains and the sea. At the back, three pedestals are still waiting for their statues... It is quiet here: no bushes and no wild creatures.',
   },
   // MADONREIKÄ behind the WORMHOLE: rocky asteroids floating in space (T is open space, not trees)
   // W the wormhole back to REGI TEMPPELI  M floating crystal  * star crystal  = glowing star path
   space: {
-    name: 'MADONREIKÄ',
+    name: 'WORMHOLE',
     tiles: 'tilesSpace', rustle: 'bushRustle', shade: '#0a0818', music: 'hyujal', walls: 'space', stars: true, miniBg: '#0a0818',
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -361,7 +361,7 @@ const MAPS = {
     encounters: [],
     wormholeTo: { to: 'temple', x: 18, y: 19, dir: 'left' },
     warps: { '39,16': { to: 'duo', x: 1, y: 11, dir: 'right' } },
-    sign: 'MADONREIKÄ\nMadonreiän toisella puolella leijuu kivisiä asteroideja tähtien keskellä. Niillä vaeltavat ULTRA PEDOT: VIRTULEAST, DROISON, GOLBUZZ, ALGISHIOD, AMPERITIE ja DRISTIEL. Kävele pedon luo, niin taistelu alkaa.',
+    sign: 'WORMHOLE\nOn the other side of the wormhole, rocky asteroids float among the stars. The ULTRA BEASTS roam on them: VIRTULEAST, DROISON, GOLBUZZ, ALGISHIOD, AMPERITIE and DRISTIEL. Walk up to a beast to start a battle.',
   },
   // DUO LANDS: a bright meadow with bushes floating under a starry sky (T is the sky, like in MADONREIKÄ); reached along the
   // star path east out of MADONREIKÄ.  B bush (walk through it, no creatures yet)  M hay bale  * glowing star flowers
@@ -400,11 +400,11 @@ const MAPS = {
       ...['balduo', 'greatbalduo', 'ultrabalduo', 'masterbalduo', 'moonbalduo', 'safaribalduo', 'luxurybalduo'].map(species => ({ species, chance: 0.20 / 7 })),
     ],
     warps: { '0,11': { to: 'space', x: 38, y: 16, dir: 'left' } },
-    sign: 'DUO LANDS\nKirkas niitty puskineen tähtitaivaan alla. Puskissa asuu DOSOLOja, ja harvemmin PSYDUOja, CANDYOja ja eri pallomuotoisia BALDUOja. Tähdenlentoja näkee täällä usein. Länteen: MADONREIKÄ.',
+    sign: 'DUO LANDS\nA bright meadow with bushes under a starry sky. DOSOLOS live in the bushes, and more rarely PSYDUOS, CANDYOS and BALDUOS in different ball shapes. You often see shooting stars here. West: WORMHOLE.',
   },
   // LEGENDS OLYMPOS: a different world with its own saves. You start here on a grassy meadow; nothing from VEYLORA is here.
   meadow: {
-    name: 'OLYMPOKSEN NIITTY',
+    name: 'OLYMPOS MEADOW',
     tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#8e1e1e', music: 'overworld', autumn: true, bigTrees: 7,   // autumn: yellow, red and orange trees and bushes
     // chance per step in a bush: only OLYMPOS creatures (WORMOLL -> CADOOM at 7 -> BEARES at 13)
     encounters: [
@@ -437,12 +437,12 @@ const MAPS = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: { '24,4': { to: 'lab', x: 7, y: 8, dir: 'up' } },   // the LABORATORIO door
-    sign: 'OLYMPOKSEN NIITTY\nRuohoinen niitty LEGENDS OLYMPOKSEN maailmassa. Tästä seikkailusi alkaa! Keskellä niittyä on ' + CENTER_NAME + ': se parantaa otuksesi ja myy palloja. Koillisessa on ' + PROF_NAME + 'N LABORATORIO.',
+    sign: 'OLYMPOS MEADOW\nA grassy meadow in the world of LEGENDS OLYMPOS. Your adventure starts here! In the middle of the meadow is the ' + CENTER_NAME + ': it heals your creatures and sells balls. In the north-east is ' + PROF_NAME + "'S LABORATORY.",
   },
   // inside the LABORATORIO: PROFESSORI KOIVU gives you your first creature (DETER, HEPHIG or POSCHER)
   // M lab machine  S whiteboard  V potted plant  G table with a PYYDYSPALLO (the three starters)
   lab: {
-    name: 'LABORATORIO',
+    name: 'LABORATORY',
     tiles: 'tilesLab', rustle: 'bushRustle', shade: '#2e3446', music: 'overworld', walls: true, miniBg: '#2e3446',
     rows: [
       'TTTTTTTTTTTTTTTT',
@@ -460,12 +460,12 @@ const MAPS = {
     encounters: [],
     npcs: ['professor'],
     warps: { '7,10': { to: 'meadow', x: 24, y: 5, dir: 'down' } },
-    sign: 'LABORATORIO\nTaululle on kirjoitettu: DETER (ruoho), HEPHIG (tuli) ja POSCHER (vesi). Kaikki kehittyvät tasolla 11 ja uudelleen tasolla 22.',
+    sign: 'LABORATORY\nWritten on the whiteboard: DETER (grass), HEPHIG (fire) and POSCHER (water). All of them evolve at level 11 and again at level 22.',
   },
   // ~ water (fish here with F)  # bridge left-right  | bridge up-down  T palm
   // Q beach kiosk (3x2 tiles)  R kiosk counter (talk here)
   sea: {
-    name: 'SAARIMERI',
+    name: 'ISLAND SEA',
     shard: { x: 25, y: 6 },
     tiles: 'tilesSea', rustle: 'bushRustle', shade: '#2f7cc4', music: 'overworld', treeGround: 2, exitTile: 17, miniBg: '#3e9be0',
     palmBirds: { species: 'hummird', chance: 0.5 },   // each palm has a HUMMIRD on top with this chance (new roll every visit)
@@ -504,8 +504,8 @@ const MAPS = {
     ],
     warps: { '0,10': { to: 'forest', x: 26, y: 10, dir: 'left' } },
     signs: {
-      '4,9': 'SAARIMERI\nRantakioskista saa palloja. Kalasta menemällä veden eteen ja painamalla F. Jos tiimissäsi on SERPENALGE, voit ratsastaa sillä vedessä: kävele veteen tai paina Z veden edessä. Ulapalla asuu OCTOTEALeja ja harvinaisia TENTATEALINDeja. Polku vasemmalle vie PUSKAMETSÄÄN.',
-      '16,14': 'PIKKUSAARI\nVedessä uiskentelee ALGISHeja, MOONORGeja ja harvinaisia SERPENALGEja. Kalasta F:llä!',
+      '4,9': 'ISLAND SEA\nThe beach kiosk sells balls. Fish by standing in front of the water and pressing F. If you have a SERPENALGE in your team, you can ride it in the water: walk into the water or press Z in front of it. OCTOTEALS and rare TENTATEALINDS live out on the open sea. The path to the left leads to the BUSH FOREST.',
+      '16,14': 'LITTLE ISLAND\nALGISHES, MOONORGS and rare SERPENALGES swim in the water. Fish with F!',
     },
   },
 };
@@ -513,7 +513,7 @@ const MAPS = {
 for (const [id, m] of Object.entries(MAPS)) {
   m.id = id;
   m.w = m.rows[0].length; m.h = m.rows.length;
-  m.rows.forEach((row, i) => { if (row.length !== m.w) throw new Error(`Kartan ${id} rivi ${i} on väärän pituinen`); });
+  m.rows.forEach((row, i) => { if (row.length !== m.w) throw new Error(`Map ${id} row ${i} has the wrong length`); });
   m.treeRows = buildTreeRows(m);
   for (let y = m.h - 1; y >= 0; y--) for (let x = m.w - 1; x >= 0; x--) {
     const ch = m.rows[y][x];
@@ -586,26 +586,26 @@ const SHARD_TOTAL = 5;                 // REGI SHARDs to find (one per map with 
 const WANDER_GROUND = '.,*';         // wild creatures walk on open ground only (not in bushes, not on paths)
 const WANDER_RESPAWN = 600;          // frames (about 10 s) between new creatures coming in, while a map has fewer than its count
 const WANDER_SIZE = 20;              // px: creatures on the map are drawn smaller than in battle (their sprites are 32x32)
-const KEEPER_NAME = 'MADONREIÄN VARTIJA';
+const KEEPER_NAME = 'WORMHOLE KEEPER';
 // wooden fence Y (tiles_farm.png / tiles_town.png): a post plus rails towards each neighbouring fence tile
 const FENCE_POST = 15, FENCE_LEFT = 16, FENCE_RIGHT = 17, FENCE_UP = 18, FENCE_DOWN = 19;
 const WATER = '~';
-const GREAT_NAME = 'GREAT PALLO';
+const GREAT_NAME = 'GREAT BALL';
 const GREAT_PRICE = 75;
-const ULTRA_NAME = 'ULTRA PALLO';
+const ULTRA_NAME = 'ULTRA BALL';
 const ULTRA_PRICE = 200;
-const MASTER_NAME = 'MASTER PALLO';
+const MASTER_NAME = 'MASTER BALL';
 const MASTER_PRICE = 1000;
 // every kind of ball: where it is counted in `game`, its price, how much better it catches, its sprite
 const BALL_TYPES = [
-  { key: 'balls', name: BALL_NAME, short: 'PYYDYS', price: BALL_PRICE, mult: 1, img: 'ball' },
+  { key: 'balls', name: BALL_NAME, short: 'CATCH', price: BALL_PRICE, mult: 1, img: 'ball' },
   { key: 'greatBalls', name: GREAT_NAME, short: 'GREAT', price: GREAT_PRICE, mult: 2, img: 'greatBall' },
   { key: 'ultraBalls', name: ULTRA_NAME, short: 'ULTRA', price: ULTRA_PRICE, mult: 3, img: 'ultraBall' },
   { key: 'masterBalls', name: MASTER_NAME, short: 'MASTER', price: MASTER_PRICE, mult: 1, sure: true, img: 'masterBall' },   // sure: always catches
 ];
 const ballType = key => BALL_TYPES.find(b => b.key === key);
 // TYHJÄ TM: sold in the HOITOLA shop; the TM-KERÄILIJÄ in VEYLORAN KYLÄ wants five of them (side quest for the FALSE SWIPE TM)
-const EMPTY_TM = { key: 'emptyTMs', name: 'TYHJÄ TM', acc: 'TYHJÄN TM:N', price: 25, note: ' VEYLORAN KYLÄN TM-KERÄILIJÄ kerää niitä!' };
+const EMPTY_TM = { key: 'emptyTMs', name: 'BLANK TM', price: 25, note: ' The TM COLLECTOR in VEYLORA VILLAGE collects them!' };
 const TM_QUEST_COUNT = 5;
 const shopItem = key => (key === EMPTY_TM.key ? EMPTY_TM : ballType(key));
 const totalBalls = () => BALL_TYPES.reduce((n, b) => n + game[b.key], 0);
@@ -725,20 +725,20 @@ const NPCS = {
     *talk() {
       const have = game.shards.length;
       if (game.shardsGiven) {
-        yield* textBox.say(`${KEEPER_NAME}: Madonreikä on auki. Astu sisään, jos uskallat!`);
+        yield* textBox.say(`${KEEPER_NAME}: The wormhole is open. Step in if you dare!`);
         return;
       }
       if (have < SHARD_TOTAL) {
-        yield* textBox.say(`${KEEPER_NAME}: Tämän madonreiän takana on MADONREIKÄ, ULTRA PETOJEN maailma. Se aukeaa vain viidellä REGI SHARDILLA.`);
-        yield* textBox.say(`${KEEPER_NAME}: Shardit ovat hajallaan ympäri maailmaa: PUSKAMETSÄSSÄ, HYUJAL METSÄSSÄ, SAARIMERELLÄ, SNOW MOUNTAINILLA ja MAATILALLA.`);
-        yield* textBox.say(`${KEEPER_NAME}: Kerää ne kaikki ja tuo minulle. Sinulla on nyt ${have}/${SHARD_TOTAL}.`);
+        yield* textBox.say(`${KEEPER_NAME}: Behind this wormhole lies the WORMHOLE, the world of the ULTRA BEASTS. It only opens with five REGI SHARDS.`);
+        yield* textBox.say(`${KEEPER_NAME}: The shards are scattered around the world: in the BUSH FOREST, the HYUJAL FOREST, the ISLAND SEA, on SNOW MOUNTAIN and at the FARM.`);
+        yield* textBox.say(`${KEEPER_NAME}: Collect them all and bring them to me. You have ${have}/${SHARD_TOTAL} now.`);
         return;
       }
-      yield* textBox.say(`${KEEPER_NAME}: Sinulla on kaikki viisi REGI SHARDIA! Anna ne minulle.`);
-      yield* textBox.say(`Annoit ${SHARD_TOTAL} REGI SHARDIA ${KEEPER_NAME}LLE.`);
+      yield* textBox.say(`${KEEPER_NAME}: You have all five REGI SHARDS! Give them to me.`);
+      yield* textBox.say(`You gave ${SHARD_TOTAL} REGI SHARDS to the ${KEEPER_NAME}.`);
       game.shardsGiven = true;
       yield* flashScreen(2);
-      yield* textBox.say(`${KEEPER_NAME}: Shardit loistavat... Madonreikä on nyt auki! Kosketa sitä, niin pääset MADONREIKÄÄN.`);
+      yield* textBox.say(`${KEEPER_NAME}: The shards are shining... The wormhole is open now! Touch it to go to the WORMHOLE.`);
       saveGame.save(true);
     },
   },
@@ -747,17 +747,17 @@ const NPCS = {
     sprite: 'priest',
     pos: () => ({ x: 12, y: 8, dir: 'down' }),
     *talk() {
-      const N = 'KIRKKOHERRA';
+      const N = 'PRIEST';
       if (game.megaBossBeaten) {
-        yield* textBox.say(`${N}: Kiitos! Kellotorni on taas hiljainen, ja kirkonkello soi vain sunnuntaisin.`);
-        yield* textBox.say(`${N}: Pidä hyvää huolta MEGA GRAVENDERITESTA! Sen avulla GRAVENDER voi mega-kehittyä REPUSTA neljäksi tunniksi, kerran kolmessa päivässä.`);
+        yield* textBox.say(`${N}: Thank you! The bell tower is quiet again, and the church bell only rings on Sundays.`);
+        yield* textBox.say(`${N}: Take good care of the MEGA GRAVENDERITE! With it, GRAVENDER can mega evolve from the BAG for four hours, once every three days.`);
         return;
       }
-      yield* textBox.say(`${N}: Voi, onneksi tulit! Kirkon kellotornin huipulle on pesiytynyt pelottava peto: MEGA GRAVENDER!`);
-      yield* textBox.say(`${N}: Se on liian vahva voitettavaksi pelkällä voimalla. Kun se kerää pimeää voimaa, sen kivikilpi nousee, ja sitten se iskee kauhealla HAUTAKELLOLLA.`);
-      yield* textBox.say(`${N}: Mutta muinainen kirkonkello saa pedot säikähtämään! Soita KELLOA juuri silloin, kun peto kerää voimaa. Silloin se menee pyörryksiin, ja iskusi osuvat tuplasti.`);
-      yield* textBox.say(`${N}: Kerrotaan, että pedon voittaja saa sen mega-kiven, MEGA GRAVENDERITEN. Sillä GRAVENDER voi itsekin mega-kehittyä!`);
-      yield* textBox.say(`${N}: Ovi on nyt auki. Kiipeä kellotorniin, kun olet valmis. Parantele otuksesi ensin!`);
+      yield* textBox.say(`${N}: Oh, thank goodness you came! A terrifying beast has nested at the top of the church bell tower: MEGA GRAVENDER!`);
+      yield* textBox.say(`${N}: It is too strong to beat with strength alone. When it gathers dark power, its stone shield rises, and then it strikes with a terrible GRAVE BELL.`);
+      yield* textBox.say(`${N}: But the ancient church bell scares beasts! Ring the BELL right when the beast gathers power. Then it gets dazed, and your hits do double damage.`);
+      yield* textBox.say(`${N}: They say whoever beats the beast gets its mega stone, the MEGA GRAVENDERITE. With it, GRAVENDER can mega evolve too!`);
+      yield* textBox.say(`${N}: The door is open now. Climb the bell tower when you are ready. Heal your creatures first!`);
       game.bossQuest = true;
       saveGame.save(true);
     },
@@ -772,44 +772,44 @@ const NPCS = {
       if (game.starterChosen && !game.reported) {   // the second MISSION: catch a wild creature and tell him about it
         const found = wildFinds();
         if (!found.length) {
-          yield* textBox.say(`${N}: Mene niityn puskiin ja nappaa villi otus PYYDYSPALLOLLA! Heikennä sitä ensin taistelussa, niin se jää helpommin palloon.`);
-          yield* textBox.say(`${N}: Tule sitten kertomaan, mitä löysit! Palloja saa lisää ${CENTER_NAME}STA.`);
+          yield* textBox.say(`${N}: Go into the meadow bushes and catch a wild creature with a CATCH BALL! Weaken it in battle first, so it stays in the ball more easily.`);
+          yield* textBox.say(`${N}: Then come and tell me what you found! You can get more balls at the ${CENTER_NAME}.`);
           return;
         }
-        const names = found.map(id => SPECIES[id].name + (/[AEIOUYÄÖ]$/.test(SPECIES[id].name) ? 'n' : 'in'));   // WORMOLLin, CADOOMin
-        yield* textBox.say(`${N}: Nappasit ${names.length > 1 ? names.slice(0, -1).join(', ') + ' ja ' + names[names.length - 1] : names[0]}! Kerro, kerro!`);
-        yield* textBox.say(`Kerroit ${PROF_NAME}LLE, mitä löysit niityn puskista.`);
-        yield* textBox.say(`${N}: Mahtavaa! Nämä tiedot auttavat tutkimustani paljon. Kiitos!`);
+        const names = found.map(id => SPECIES[id].name);
+        yield* textBox.say(`${N}: You caught ${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]}! Tell me, tell me!`);
+        yield* textBox.say(`You told ${PROF_NAME} what you found in the meadow bushes.`);
+        yield* textBox.say(`${N}: Amazing! This will help my research a lot. Thank you!`);
         game.reported = true;
         game.balls += 5;
         yield* flashScreen(1);
-        yield* textBox.say(`${N}: Ota nämä palkkioksi. Sait 5 PYYDYSPALLOA!`);
+        yield* textBox.say(`${N}: Take these as a reward. You got 5 CATCH BALLS!`);
         saveGame.save(true);
         return;
       }
       if (game.starterChosen) {
         const m = [...game.party, ...game.pc].find(x => SPECIES[x.species] && x.species === game.starterChosen) || null;
-        yield* textBox.say(`${N}: Miten ${m ? m.name : SPECIES[game.starterChosen].name} voi? Pidä siitä hyvää huolta!`);
-        yield* textBox.say(`${N}: Se kehittyy tasolla 11 ja uudelleen tasolla 22. ${CENTER_NAME} niityn keskellä parantaa otuksesi.`);
+        yield* textBox.say(`${N}: How is ${m ? m.name : SPECIES[game.starterChosen].name} doing? Take good care of it!`);
+        yield* textBox.say(`${N}: It evolves at level 11 and again at level 22. The ${CENTER_NAME} in the middle of the meadow heals your creatures.`);
         return;
       }
       if (!Array.isArray(game.labShinies) || game.labShinies.length !== 3) {
         game.labShinies = STARTERS.map(id => Math.random() < SPECIES[id].shinyChance);
         saveGame.save();
       }
-      yield* textBox.say(`${N}: Tervetuloa LABORATORIOONI! Minä tutkin OLYMPOKSEN otuksia.`);
-      yield* textBox.say(`${N}: Pöydällä on kolme PYYDYSPALLOA. Jokaisessa on otus, joka kaipaa kumppania. Saat valita yhden niistä!`);
-      if (game.labShinies.some(Boolean)) yield* textBox.say(`${N}: Ja katso! Yksi niistä kimaltelee... Se on KIILTÄVÄ!`);
+      yield* textBox.say(`${N}: Welcome to my LABORATORY! I study the creatures of OLYMPOS.`);
+      yield* textBox.say(`${N}: There are three CATCH BALLS on the table. Each one holds a creature looking for a partner. You may choose one of them!`);
+      if (game.labShinies.some(Boolean)) yield* textBox.say(`${N}: And look! One of them is sparkling... It is SHINY!`);
       while (true) {
-        textBox.show('Kenet valitset? (DETER ruoho, HEPHIG tuli, POSCHER vesi)');
+        textBox.show('Which one do you choose? (DETER grass, HEPHIG fire, POSCHER water)');
         overworld.starterPreview = { pick: 0 };
         const i = yield* menuBox.choose(STARTERS.map(id => SPECIES[id].name), 168, 36, 68);
-        if (i < 0) { overworld.starterPreview = null; yield* textBox.say(`${N}: Mieti rauhassa. Tule puhumaan, kun olet valmis.`); return; }
+        if (i < 0) { overworld.starterPreview = null; yield* textBox.say(`${N}: Take your time. Come and talk to me when you are ready.`); return; }
         overworld.starterPreview = { pick: i, fixed: true };
         const sp = SPECIES[STARTERS[i]], shiny = game.labShinies[i];
-        const acc = sp.name + (/[AEIOUYÄÖ]$/.test(sp.name) ? 'n' : 'in');   // DETERin, HEPHIGin, POSCHERin
-        textBox.show(`Valitsetko ${acc}${shiny ? ' (KIILTÄVÄ!)' : ''}?`);
-        const yes = yield* menuBox.choose(['KYLLÄ', 'EI'], 176, 78, 60);
+        const acc = sp.name;
+        textBox.show(`Do you choose ${acc}${shiny ? ' (SHINY!)' : ''}?`);
+        const yes = yield* menuBox.choose(['YES', 'NO'], 176, 78, 60);
         if (yes !== 0) continue;
         overworld.starterPreview = null;
         const mon = makeMon(STARTERS[i], 5);
@@ -818,12 +818,12 @@ const NPCS = {
         if (!game.caught.includes(mon.species)) game.caught.push(mon.species);
         game.starterChosen = mon.species;
         yield* flashScreen(2);
-        yield* textBox.say(`Sait ${acc}!${shiny ? ' Se on KIILTÄVÄ!' : ''}`);
-        yield* textBox.say(`${N}: Hieno valinta! ${sp.name} kehittyy tasolla 11 ja uudelleen tasolla 22.`);
-        yield* textBox.say(`${N}: ${CENTER_NAME} niityn keskellä parantaa otuksesi ja myy palloja.`);
+        yield* textBox.say(`You got ${acc}!${shiny ? ' It is SHINY!' : ''}`);
+        yield* textBox.say(`${N}: Great choice! ${sp.name} evolves at level 11 and again at level 22.`);
+        yield* textBox.say(`${N}: The ${CENTER_NAME} in the middle of the meadow heals your creatures and sells balls.`);
         game.balls += 5;
-        yield* textBox.say(`${N}: Ja nyt sinulle tehtävä: nappaa villi otus niityn puskista ja tule kertomaan, mitä löysit! Tässä 5 PYYDYSPALLOA alkuun.`);
-        yield* textBox.say('Sait 5 PYYDYSPALLOA!');
+        yield* textBox.say(`${N}: And now a task for you: catch a wild creature in the meadow bushes and come and tell me what you found! Here are 5 CATCH BALLS to get you started.`);
+        yield* textBox.say('You got 5 CATCH BALLS!');
         saveGame.save(true);
         return;
       }
@@ -834,28 +834,28 @@ const NPCS = {
     sprite: 'tmcollector',
     pos: () => ({ x: 16, y: 9, dir: 'down' }),
     *talk() {
-      const N = 'TM-KERÄILIJÄ';
+      const N = 'TM COLLECTOR';
       if (game.falseSwipeTM) {
-        yield* textBox.say(`${N}: FALSE SWIPE TM toimii hienosti, eikö? Opeta se otuksillesi REPUSTA. Sitä voi käyttää yhä uudelleen!`);
+        yield* textBox.say(`${N}: The FALSE SWIPE TM works great, right? Teach it to your creatures from the BAG. You can use it again and again!`);
         return;
       }
       if (game.emptyTMs < TM_QUEST_COUNT) {
-        yield* textBox.say(`${N}: Hei! Kerään TYHJIÄ TM-levyjä. Niihin voi tallentaa hyökkäyksiä.`);
-        yield* textBox.say(`${N}: Tuo minulle ${TM_QUEST_COUNT} TYHJÄÄ TM:ää, niin annan sinulle palkinnoksi FALSE SWIPE TM:n! Niitä myydään HOITOLASSA 25 kolikolla kappale.`);
-        yield* textBox.say(`${N}: Sinulla on nyt ${game.emptyTMs}/${TM_QUEST_COUNT}.`);
+        yield* textBox.say(`${N}: Hi! I collect BLANK TM discs. You can store moves on them.`);
+        yield* textBox.say(`${N}: Bring me ${TM_QUEST_COUNT} BLANK TMS and I will give you the FALSE SWIPE TM as a reward! The ${CENTER_NAME} sells them for 25 coins each.`);
+        yield* textBox.say(`${N}: You have ${game.emptyTMs}/${TM_QUEST_COUNT} now.`);
         return;
       }
-      yield* textBox.say(`${N}: Vau, sinulla on ${TM_QUEST_COUNT} TYHJÄÄ TM:ää! Saanko ne?`);
-      textBox.show(`Annatko ${TM_QUEST_COUNT} TYHJÄÄ TM:ää?`);
-      const yes = yield* menuBox.choose(['KYLLÄ', 'EI'], 176, 78, 60);
-      if (yes !== 0) { yield* textBox.say(`${N}: Voi harmi. Tule takaisin, jos muutat mielesi!`); return; }
+      yield* textBox.say(`${N}: Wow, you have ${TM_QUEST_COUNT} BLANK TMS! Can I have them?`);
+      textBox.show(`Give ${TM_QUEST_COUNT} BLANK TMS?`);
+      const yes = yield* menuBox.choose(['YES', 'NO'], 176, 78, 60);
+      if (yes !== 0) { yield* textBox.say(`${N}: Oh, too bad. Come back if you change your mind!`); return; }
       game.emptyTMs -= TM_QUEST_COUNT;
-      yield* textBox.say(`Annoit ${TM_QUEST_COUNT} TYHJÄÄ TM:ää TM-KERÄILIJÄLLE.`);
-      yield* textBox.say(`${N}: Kiitos! Tallensin yhteen niistä erikoishyökkäyksen. Ole hyvä!`);
+      yield* textBox.say(`You gave ${TM_QUEST_COUNT} BLANK TMS to the TM COLLECTOR.`);
+      yield* textBox.say(`${N}: Thank you! I stored a special move on one of them. Here you go!`);
       game.falseSwipeTM = true;
       yield* flashScreen(1);
-      yield* textBox.say('Sait FALSE SWIPE TM:n!');
-      yield* textBox.say(`${N}: FALSE SWIPE jättää vastustajalle aina vähintään 1 HP:n, joten otus ei uuvu ja sen voi napata. Avaa REPPU ja opeta se otuksillesi. TM ei kulu, joten voit opettaa sen monelle!`);
+      yield* textBox.say('You got the FALSE SWIPE TM!');
+      yield* textBox.say(`${N}: FALSE SWIPE always leaves the foe at least 1 HP, so it does not faint and you can catch it. Open the BAG and teach it to your creatures. The TM never runs out, so you can teach it to many!`);
       saveGame.save(true);
     },
   },
@@ -1005,7 +1005,7 @@ const overworld = {
   },
 
   *cowTalk() {
-    yield* textBox.say(['Muuuu!', 'Lehmä märehtii tyytyväisenä.', 'Muu? Lehmä katsoo sinua suurilla silmillään.', 'Lehmä heilauttaa häntäänsä. Muuuu!'][rnd(0, 3)]);
+    yield* textBox.say(['Muuuu!', 'The cow chews happily.', 'Moo? The cow looks at you with its big eyes.', 'The cow swishes its tail. Mooo!'][rnd(0, 3)]);
   },
 
   // which palms have a HUMMIRD sitting on top (rolled again every time you come to the map)
@@ -1125,21 +1125,21 @@ const overworld = {
   },
 
   *regiTouch(regi) {
-    yield* textBox.say(`${SPECIES[regi].name} tuijottaa sinua kivijalustaltaan...`);
+    yield* textBox.say(`${SPECIES[regi].name} stares at you from its stone pedestal...`);
     startEncounter(regi, 'regi', { level: 50, regi: true });
   },
 
   // ----- HAUTAUSMAA church door: locked until the KIRKKOHERRA has told you about the beast; then up the tower to the boss -----
   *churchDoor() {
-    if (game.megaBossBeaten) { yield* textBox.say('Kirkossa on nyt rauhallista. Kellotornista ei kuulu enää kirkunaa.'); return; }
-    if (!game.bossQuest) { yield* textBox.say(this.map.churchText || 'Kirkon ovi on lukossa.'); return; }
-    if (!game.party.some(m => m.hp > 0)) { yield* textBox.say('Otuksesi ovat liian väsyneitä. Parantele ne ensin HOITOLASSA.'); return; }
-    textBox.show('Kiipeätkö kellotorniin MEGA GRAVENDERin luo?');
-    const yes = yield* menuBox.choose(['KYLLÄ', 'EI'], 176, 78, 60);
+    if (game.megaBossBeaten) { yield* textBox.say('The church is peaceful now. No more shrieks come from the bell tower.'); return; }
+    if (!game.bossQuest) { yield* textBox.say(this.map.churchText || 'The church door is locked.'); return; }
+    if (!game.party.some(m => m.hp > 0)) { yield* textBox.say('Your creatures are too tired. Heal them at the HEALING CENTER first.'); return; }
+    textBox.show('Climb the bell tower to MEGA GRAVENDER?');
+    const yes = yield* menuBox.choose(['YES', 'NO'], 176, 78, 60);
     textBox.hide();
     if (yes !== 0) return;
-    yield* textBox.say('Kiipeät kapeita kiviportaita ylös kellotorniin...');
-    yield* textBox.say('Tornin huipulla, suuren kirkonkellon vieressä, hehkuu kaksi vihreää silmää!');
+    yield* textBox.say('You climb the narrow stone stairs up the bell tower...');
+    yield* textBox.say('At the top of the tower, next to the great church bell, two green eyes are glowing!');
     startEncounter('megagravender', 'tower', { level: BOSS_LEVEL, boss: true, shiny: false, bg: 'tower' });
   },
 
@@ -1149,17 +1149,17 @@ const overworld = {
   // asked when you walk into the water (only if you have a SERPENALGE) or press Z facing it
   *askSurf(fromBump) {
     const p = this.player;
-    if (!this.map.surfEncounters) { if (!fromBump) yield* textBox.say('Tässä vedessä ei voi ratsastaa.'); return; }
+    if (!this.map.surfEncounters) { if (!fromBump) yield* textBox.say('You cannot ride in this water.'); return; }
     const rider = this.surfRider();
     if (!rider) {
-      yield* textBox.say('Vesi on syvää. Jos tiimissäsi olisi SERPENALGE, voisit ratsastaa sillä vedessä.');
+      yield* textBox.say('The water is deep. If you had a SERPENALGE in your team, you could ride it in the water.');
       return;
     }
-    textBox.show(`Vesi on syvää. Ratsastatko ${rider.name}lla?`);
-    const yes = yield* menuBox.choose(['KYLLÄ', 'EI'], 176, 78, 60);
+    textBox.show(`The water is deep. Ride ${rider.name}?`);
+    const yes = yield* menuBox.choose(['YES', 'NO'], 176, 78, 60);
     textBox.hide();
     if (yes !== 0) return;
-    yield* textBox.say(`Hyppäsit ${rider.name}n selkään!`, { auto: 30 });
+    yield* textBox.say(`You jumped onto ${rider.name}'s back!`, { auto: 30 });
     p.surfing = true;
     p.moving = true; p.offset = 0; p.steps++;   // and off into the water
   },
@@ -1173,8 +1173,8 @@ const overworld = {
   *pickShard() {
     game.shards.push(this.map.id);
     const n = game.shards.length;
-    yield* textBox.say(`Löysit REGI SHARDIN! (${n}/${SHARD_TOTAL})`);
-    if (n >= SHARD_TOTAL && !game.shardsGiven) yield* textBox.say(`Sinulla on kaikki shardit! Vie ne ${KEEPER_NAME}LLE REGI TEMPPELIIN.`);
+    yield* textBox.say(`You found a REGI SHARD! (${n}/${SHARD_TOTAL})`);
+    if (n >= SHARD_TOTAL && !game.shardsGiven) yield* textBox.say(`You have all the shards! Take them to the ${KEEPER_NAME} in the REGI TEMPLE.`);
     saveGame.save(true);
   },
 
@@ -1183,11 +1183,11 @@ const overworld = {
     const to = this.map.wormholeTo;
     if (!to) return;
     if (this.map.id === 'temple' && !game.shardsGiven) {
-      yield* textBox.say('Madonreikä pyörii ja vetää puoleensa...');
-      yield* textBox.say(`${KEEPER_NAME}: Hei! Sinne ei mennä ilman REGI SHARDEJA. (${game.shards.length}/${SHARD_TOTAL})`);
+      yield* textBox.say('The wormhole swirls and pulls you in...');
+      yield* textBox.say(`${KEEPER_NAME}: Hey! Nobody goes in there without the REGI SHARDS. (${game.shards.length}/${SHARD_TOTAL})`);
       return;
     }
-    yield* textBox.say(this.map.id === 'temple' ? 'Madonreikä imaisee sinut sisään!' : 'Madonreikä vie sinut takaisin REGI TEMPPELIIN!');
+    yield* textBox.say(this.map.id === 'temple' ? 'The wormhole sucks you in!' : 'The wormhole takes you back to the REGI TEMPLE!');
     yield* flashScreen(1);
     warpTo(to);
   },
@@ -1203,8 +1203,8 @@ const overworld = {
     if (tile === 'W') { this.runner.run(this.wormholeTouch()); return; }
     if (tile === WATER && !p.surfing) { this.runner.run(this.askSurf(false)); return; }
     if (tile === 'S') this.say((this.map.signs && this.map.signs[`${fx},${fy}`]) || this.map.sign);
-    if (tile === 'O') this.say((this.map.houseTexts && this.map.houseTexts[`${fx},${fy}`]) || 'Ovi on lukossa.');
-    if (tile === 'N') this.say(this.map.barnText || 'Navetan ovi on kiinni.');
+    if (tile === 'O') this.say((this.map.houseTexts && this.map.houseTexts[`${fx},${fy}`]) || 'The door is locked.');
+    if (tile === 'N') this.say(this.map.barnText || 'The barn door is closed.');
     if (tile === 'C') { this.runner.run(this.churchDoor()); return; }
     if (this.cowAt(fx, fy)) this.runner.run(this.cowTalk());
     const wild = this.wandererAt(fx, fy);
@@ -1218,22 +1218,22 @@ const overworld = {
     const p = this.player;
     const fx = p.tx + DIRS[p.dir][0], fy = p.ty + DIRS[p.dir][1];
     if (this.tileAt(fx, fy) !== WATER) {
-      yield* textBox.say('Kalastaaksesi mene veden eteen ja paina F.');
+      yield* textBox.say('To fish, stand in front of the water and press F.');
       return;
     }
     this.fishing = { x: fx, y: fy, t: 0, bite: false };
-    yield* textBox.say('Heitit siiman veteen...', { auto: 20 });
+    yield* textBox.say('You cast your line into the water...', { auto: 20 });
     const waitFrames = rnd(100, 200);
     for (let i = 0; i < waitFrames; i++) { this.fishing.t++; yield; }
     const species = rollEncounter(this.map.fishing || []);
     if (species) {
       this.fishing.bite = true;
-      yield* textBox.say('Jokin nappasi!', { auto: 20 });
+      yield* textBox.say('Something bit!', { auto: 20 });
       this.fishing = null;
       startEncounter(species, 'fish');
       return;
     }
-    yield* textBox.say('Mikään ei näykkinyt...');
+    yield* textBox.say('Nothing is biting...');
     this.fishing = null;
   },
 
@@ -1241,21 +1241,21 @@ const overworld = {
   *buyBall(keys, question) {
     const types = keys.map(shopItem);
     textBox.show(question);
-    const c = yield* menuBox.choose([...types.map(b => `${b.name} ${b.price}`), 'POISTU'], 122, 30, 114);
+    const c = yield* menuBox.choose([...types.map(b => `${b.name} ${b.price}`), 'LEAVE'], 122, 30, 114);
     const b = types[c];
     if (!b) return true;
     if (game.coins < b.price) {
-      yield* textBox.say(`${b.name} maksaa ${b.price} kolikkoa. Sinulla on vain ${game.coins}.`);
+      yield* textBox.say(`A ${b.name} costs ${b.price} coins. You only have ${game.coins}.`);
       return false;
     }
-    const better = b.note || (b.sure ? ' Se nappaa aina!' : { 2: ' Se nappaa kaksi kertaa paremmin!', 3: ' Se nappaa kolme kertaa paremmin!' }[b.mult] || '');
-    const acc = b.acc || `${b.name}N`;   // "PYYDYSPALLON", "TYHJÄN TM:N"
-    textBox.show(`Ostatko ${acc} ${b.price} kolikolla?${better}`);
-    const yes = yield* menuBox.choose(['KYLLÄ', 'EI'], 176, 78, 60);
+    const better = b.note || (b.sure ? ' It always catches!' : { 2: ' It catches twice as well!', 3: ' It catches three times as well!' }[b.mult] || '');
+    const acc = `a ${b.name}`;
+    textBox.show(`Buy ${acc} for ${b.price} coins?${better}`);
+    const yes = yield* menuBox.choose(['YES', 'NO'], 176, 78, 60);
     if (yes === 0) {
       game.coins -= b.price;
       game[b.key]++;
-      yield* textBox.say(`Ostit ${acc}!`);
+      yield* textBox.say(`You bought ${acc}!`);
     }
     return false;
   },
@@ -1263,39 +1263,39 @@ const overworld = {
   // ----- beach kiosk shop -----
   *kioskVisit() {
     this.showWallet = true;
-    yield* textBox.say('Tervetuloa RANTAKIOSKILLE!');
-    while (!(yield* this.buyBall(['balls', 'greatBalls', 'ultraBalls', 'masterBalls'],'Mitä saisi olla?')));
+    yield* textBox.say('Welcome to the BEACH KIOSK!');
+    while (!(yield* this.buyBall(['balls', 'greatBalls', 'ultraBalls', 'masterBalls'],'What would you like?')));
     textBox.hide();
-    yield* textBox.say('Kiitos ja hyviä kalastushetkiä!');
+    yield* textBox.say('Thank you, and happy fishing!');
     this.showWallet = false;
     saveGame.save(true);
   },
 
   *centerVisit() {
     this.showWallet = true;
-    yield* textBox.say(`Tervetuloa ${CENTER_NAME}an!`);
+    yield* textBox.say(`Welcome to the ${CENTER_NAME}!`);
     while (true) {
-      textBox.show('Miten voin auttaa?');
-      const c = yield* menuBox.choose(['PARANNA', 'OSTA', 'TIIMI', 'KOKOELMA', 'PC', 'POISTU'], 146, 30, 90);
+      textBox.show('How can I help you?');
+      const c = yield* menuBox.choose(['HEAL', 'BUY', 'TEAM', 'COLLECTION', 'PC', 'LEAVE'], 146, 30, 90);
       if (c === 0) {
         textBox.hide();
         yield* flashScreen(2);
         healParty();
-        yield* textBox.say('Otuksesi ovat taas täysissä voimissa!');
+        yield* textBox.say('Your creatures are at full strength again!');
       } else if (c === 1) {
         // TYHJÄ TMs are only for the TM-KERÄILIJÄ in VEYLORA
         const goods = game.world === 'olympos' ? ['balls', 'ultraBalls', 'masterBalls'] : ['balls', 'ultraBalls', 'masterBalls', 'emptyTMs'];
-        while (!(yield* this.buyBall(goods, 'Mitä haluat ostaa?')));
+        while (!(yield* this.buyBall(goods, 'What would you like to buy?')));
       } else if (c === 2 && !game.party.length) {
-        yield* textBox.say('Sinulla ei ole vielä otuksia.');
+        yield* textBox.say('You have no creatures yet.');
       } else if (c === 2) {
-        textBox.show('Kuka johtaa tiimiä?');
+        textBox.show('Who should lead the team?');
         const opts = game.party.map(m => `${m.name}${m.shiny ? '★' : ''} LV${m.level} ${m.hp}/${m.maxHp}`);
         const i = yield* menuBox.choose(opts, 40, 8, 160);
         if (i > 0) {
           const [m] = game.party.splice(i, 1);
           game.party.unshift(m);
-          yield* textBox.say(`${m.name} johtaa nyt tiimiä.`);
+          yield* textBox.say(`${m.name} now leads the team.`);
         }
       } else if (c === 3) {
         // KOKOELMA: its own screen with sprite cards (js/dex.js); wait until it is closed
@@ -1311,20 +1311,20 @@ const overworld = {
         if (!game.shinyCharm && have === need.length) {   // complete already (e.g. from an older save): hand it out now
           game.shinyCharm = true;
           yield* flashScreen(2);
-          yield* textBox.say('KOKOELMASSASI on nyt KAIKKI otukset! Sait SHINY CHARMin!');
-          yield* textBox.say('Kiiltäviä otuksia näkee nyt useammin: 1/100 (ennen 1/150).');
+          yield* textBox.say('Your COLLECTION now has ALL the creatures! You got the SHINY CHARM!');
+          yield* textBox.say('You now see shiny creatures more often: 1/100 (before 1/150).');
         } else if (!game.shinyCharm) {
-          yield* textBox.say(`Nappaa tai kehitä jokaista otusta vähintään yksi, niin saat SHINY CHARMin (${have}/${need.length}). Regejä ja ULTRA PETOJA ei tarvita! Sen kanssa kiiltäviä näkee useammin.`);
+          yield* textBox.say(`Catch or evolve at least one of every creature to get the SHINY CHARM (${have}/${need.length}). Regis and ULTRA BEASTS are not needed! With it you see shiny ones more often.`);
         }
         // BEAST CHARM: every ULTRA PETO caught; it only helps with shiny ULTRA PEDOT
         const beasts = beastCharmSpecies(), gotBeasts = beasts.filter(id => game.caught.includes(id)).length;
         if (!game.beastCharm && gotBeasts === beasts.length) {
           game.beastCharm = true;
           yield* flashScreen(2);
-          yield* textBox.say('Olet napannut KAIKKI ULTRA PEDOT! Sait BEAST CHARMin!');
-          yield* textBox.say('Kiiltäviä ULTRA PETOJA näkee nyt useammin: 1/100 (ennen 1/150).');
+          yield* textBox.say('You have caught ALL the ULTRA BEASTS! You got the BEAST CHARM!');
+          yield* textBox.say('You now see shiny ULTRA BEASTS more often: 1/100 (before 1/150).');
         } else if (!game.beastCharm && game.shardsGiven) {
-          yield* textBox.say(`Nappaa jokainen ULTRA PETO, niin saat BEAST CHARMin (${gotBeasts}/${beasts.length}). SHINY CHARM ei auta ULTRA PETOJEN kanssa, mutta BEAST CHARM auttaa.`);
+          yield* textBox.say(`Catch every ULTRA BEAST to get the BEAST CHARM (${gotBeasts}/${beasts.length}). The SHINY CHARM does not help with ULTRA BEASTS, but the BEAST CHARM does.`);
         }
       } else if (c === 4) {
         this.showWallet = false;
@@ -1335,7 +1335,7 @@ const overworld = {
       }
     }
     textBox.hide();
-    yield* textBox.say('Tervetuloa uudelleen!');
+    yield* textBox.say('Please come again!');
     this.showWallet = false;
     saveGame.save(true);
   },
@@ -1479,12 +1479,12 @@ const overworld = {
     if (this.starterPreview) this.drawStarterPreview();
     if (this.showWallet) {
       drawBox(4, 4, 92, 78);
-      drawText(ctx, 'KOLIKOT', 10, 9); drawTextRight(ctx, String(game.coins), 90, 9);
-      drawText(ctx, 'PALLOT', 10, 21); drawTextRight(ctx, String(game.balls), 90, 21);
+      drawText(ctx, 'COINS', 10, 9); drawTextRight(ctx, String(game.coins), 90, 9);
+      drawText(ctx, 'BALLS', 10, 21); drawTextRight(ctx, String(game.balls), 90, 21);
       drawText(ctx, 'GREAT', 10, 33, '#2f7acb'); drawTextRight(ctx, String(game.greatBalls), 90, 33);
       drawText(ctx, 'ULTRA', 10, 45, '#2a2a33'); drawTextRight(ctx, String(game.ultraBalls), 90, 45);
       drawText(ctx, 'MASTER', 10, 57, '#8a3aae'); drawTextRight(ctx, String(game.masterBalls), 90, 57);
-      drawText(ctx, 'TYHJÄ TM', 10, 69, '#5a6070'); drawTextRight(ctx, String(game.emptyTMs), 90, 69);
+      drawText(ctx, 'BLANK TM', 10, 69, '#5a6070'); drawTextRight(ctx, String(game.emptyTMs), 90, 69);
     }
     textBox.draw();
     menuBox.draw();
@@ -1689,8 +1689,8 @@ const overworld = {
   // area name that slides in from the top for a moment
   // LEGENDS OLYMPOS: the current task at the top: get your starter, then catch a wild creature and report to the professor
   drawMission() {
-    const prof = PROF_NAME.replace('PROFESSORI', 'PROF.');
-    const text = !game.starterChosen ? `MISSION: GO TO ${PROF_NAME.replace('PROFESSORI', 'PROFESSOR')}'S LAB TO GET YOUR STARTER`
+    const prof = PROF_NAME.replace('PROFESSOR', 'PROF.');
+    const text = !game.starterChosen ? `MISSION: GO TO ${PROF_NAME}'S LAB TO GET YOUR STARTER`
       : `MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO ${prof}`;
     const lines = wrapText(text, 164);
     const h = 8 + lines.length * 9;
@@ -1710,9 +1710,9 @@ const overworld = {
     const bob = Math.floor(this.t / 20) % 2;
     if (img) ctx.drawImage(img, 0, 0, img.width, img.height, x + w / 2 - 24, y + 8 - bob, 48, 48);
     drawTextCenter(ctx, sp.name, x + w / 2, y + 60, '#283040');
-    drawTextCenter(ctx, ['RUOHO', 'TULI', 'VESI'][i], x + w / 2, y + 70, ['#3f9a44', '#e06020', '#3a7ad0'][i]);
+    drawTextCenter(ctx, ['GRASS', 'FIRE', 'WATER'][i], x + w / 2, y + 70, ['#3f9a44', '#e06020', '#3a7ad0'][i]);
     if (shiny) {
-      drawTextCenter(ctx, 'KIILTÄVÄ!', x + w / 2, y + 82, '#d0a000');
+      drawTextCenter(ctx, 'SHINY!', x + w / 2, y + 82, '#d0a000');
       if (this.t % 40 < 20) drawText(ctx, '★', x + 10, y + 82, '#f4c020');
     }
   },
