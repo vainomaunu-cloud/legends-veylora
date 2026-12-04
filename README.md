@@ -19,7 +19,8 @@ Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siel
 
 - Niityn koillisnurkassa on **LABORATORIO** (`sprites/lab.png`, sisälattia `sprites/tiles_lab.png`), ja sen sisällä on **PROFESSORI KOIVU** (`sprites/professor.png`).
 - Kunnes sinulla on aloitusotus, ruudun yläreunassa lukee: *MISSION: GO TO PROFESSOR KOIVU'S LAB TO GET YOUR STARTER*.
-- Kun saat aloitusotuksen, saat myös 5 PYYDYSPALLOA ja uuden tehtävän: *MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO PROF. KOIVU*. Nappaa villi otus niityn puskista ja kerro siitä professorille. Palkkioksi saat 5 PYYDYSPALLOA lisää, ja tehtäväteksti katoaa (`game.reported`).
+- Kun saat aloitusotuksen, saat myös 5 PYYDYSPALLOA ja uuden tehtävän: *MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO PROF. KOIVU*. Nappaa villi otus niityn puskista ja kerro siitä professorille. Palkkioksi saat 5 PYYDYSPALLOA lisää (`game.reported`).
+- Sitten tulee kolmas tehtävä: *MISSION: TRAIN A CREATURE TO LEVEL 10 (BEST: LV5)*, jossa näkyy tiimin ja PC:n korkein taso. Kun jokin otus nousee tasolle 10, heti taistelun jälkeen tulee *MISSION COMPLETE!*, PROFESSORI KOIVU lähettää palkkioksi 3 GREAT PALLOA, ja tehtäväteksti katoaa (`game.trained`, `MISSION_LEVEL`).
 - Professori antaa valita yhden kolmesta aloitusotuksesta (`STARTERS` tiedostossa `js/overworld.js`). Valikossa näkyy otuksen kuva, nimi ja tyyppi:
   - **DETER** (RUOHO) → **DETEREM** → **DEMEDER**
   - **HEPHIG** (TULI) → **HESTOS** → **HEPHISTOS**

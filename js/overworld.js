@@ -7,6 +7,9 @@ const PROF_NAME = 'PROFESSOR BIRCH';   // LEGENDS OLYMPOS: gives you your first 
 const STARTERS = ['deter', 'hephig', 'poscher'];   // the three LEGENDS OLYMPOS starters (grass, fire, water)
 // the wild OLYMPOS creatures you have caught (for the second MISSION: report your findings to the professor)
 const wildFinds = () => game.caught.filter(id => SPECIES[id] && SPECIES[id].world === 'olympos' && SPECIES[id].catchRate > 0);
+// the highest level among your creatures (for the third MISSION: train a creature to level 10)
+const bestLevel = () => Math.max(0, ...[...game.party, ...game.pc].map(m => m.level));
+const MISSION_LEVEL = 10;
 const BALL_NAME = 'CATCH BALL';
 const BALL_PRICE = 50;
 
@@ -784,6 +787,7 @@ const NPCS = {
         game.balls += 5;
         yield* flashScreen(1);
         yield* textBox.say(`${N}: Take these as a reward. You got 5 CATCH BALLS!`);
+        yield* textBox.say(`${N}: Next, train one of your creatures to level ${MISSION_LEVEL}. Battle wild creatures in the bushes to get stronger!`);
         saveGame.save(true);
         return;
       }
@@ -1042,6 +1046,7 @@ const overworld = {
     this.updateCows();
     this.updateWanderers();
     if (this.runner.busy) { this.runner.update(); return; }
+    if (this.trainedNow()) { this.runner.run(this.missionTrained()); return; }   // OLYMPOS: a creature just reached level 10
 
     const p = this.player;
     if (!p.surfing && !p.moving && this.tileAt(p.tx, p.ty) === WATER) p.surfing = true;   // e.g. a save made out on the water
@@ -1475,7 +1480,7 @@ const overworld = {
     if (!menuBox.active) this.drawMinimap(px, py);
 
     if (this.banner) this.drawBanner();
-    else if (game.world === 'olympos' && !game.reported && !textBox.visible) this.drawMission();
+    else if (game.world === 'olympos' && !game.trained && !textBox.visible) this.drawMission();
     if (this.starterPreview) this.drawStarterPreview();
     if (this.showWallet) {
       drawBox(4, 4, 92, 78);
@@ -1688,10 +1693,26 @@ const overworld = {
 
   // area name that slides in from the top for a moment
   // LEGENDS OLYMPOS: the current task at the top: get your starter, then catch a wild creature and report to the professor
+  // LEGENDS OLYMPOS: the third MISSION is done as soon as you are back from the battle where a creature reached level 10
+  trainedNow() {
+    return game.world === 'olympos' && game.reported && !game.trained && game.view === 'overworld' && !game.locked && bestLevel() >= MISSION_LEVEL;
+  },
+
+  *missionTrained() {
+    const m = [...game.party, ...game.pc].find(x => x.level >= MISSION_LEVEL);
+    game.trained = true;
+    yield* flashScreen(1);
+    yield* textBox.say(`MISSION COMPLETE! ${m.name} reached level ${m.level}!`);
+    game.greatBalls += 3;
+    yield* textBox.say(`${PROF_NAME} sent you a reward: you got 3 ${GREAT_NAME}S!`);
+    saveGame.save(true);
+  },
+
   drawMission() {
     const prof = PROF_NAME.replace('PROFESSOR', 'PROF.');
     const text = !game.starterChosen ? `MISSION: GO TO ${PROF_NAME}'S LAB TO GET YOUR STARTER`
-      : `MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO ${prof}`;
+      : !game.reported ? `MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO ${prof}`
+      : `MISSION: TRAIN A CREATURE TO LEVEL ${MISSION_LEVEL} (BEST: LV${bestLevel()})`;
     const lines = wrapText(text, 164);
     const h = 8 + lines.length * 9;
     drawBox(4, 4, 176, h);
