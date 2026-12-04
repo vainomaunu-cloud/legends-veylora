@@ -84,6 +84,9 @@ const SPRITES = {
   player: 'sprites/player.png',           // 16x16 frames, 3 cols x 4 rows (down, up, left, right)
   playerOlympos: 'sprites/player_olympos.png', // LEGENDS OLYMPOS player (Greek look), same layout as player.png
   professor: 'sprites/professor.png',     // PROFESSORI KOIVU (LEGENDS OLYMPOS LABORATORIO), same layout as player.png
+  spartanTrainer: 'sprites/spartan_trainer.png', // the SPARTAN TRAINER guarding the road to SPARTA (bronze helmet, red crest), same layout as player.png
+  tilesSparta: 'sprites/tiles_sparta.png',     // SPARTA: ash ground, broken flagstones, embers (3-4), sign (9), burnt trees (11-12)
+  ruinsSparta: 'sprites/ruins_sparta.png',     // SPARTA: three burnt-out stone houses, 48x48 each (U blocks)
   lab: 'sprites/lab.png',                 // 64x48 LABORATORIO building on the OLYMPOS meadow
   tilesLab: 'sprites/tiles_lab.png',      // LABORATORIO inside tiles (floor, mat, plant, machines, whiteboard, walls, table with a ball)
   trainerBack: 'sprites/trainer_back.png',// 32x32

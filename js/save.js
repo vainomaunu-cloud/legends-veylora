@@ -96,7 +96,7 @@ const saveGame = {
       pc: game.pc.map(pack),
       coins: game.coins, balls: game.balls, greatBalls: game.greatBalls, ultraBalls: game.ultraBalls, masterBalls: game.masterBalls,
       caught: game.caught, shinyCharm: game.shinyCharm, beastCharm: game.beastCharm,
-      regisCaught: game.regisCaught, shards: game.shards, shardsGiven: game.shardsGiven, emptyTMs: game.emptyTMs, falseSwipeTM: game.falseSwipeTM, bossQuest: game.bossQuest, megaBossBeaten: game.megaBossBeaten, megaNextAt: game.megaNextAt, starterChosen: game.starterChosen, labShinies: game.labShinies, reported: game.reported, trained: game.trained,
+      regisCaught: game.regisCaught, shards: game.shards, shardsGiven: game.shardsGiven, emptyTMs: game.emptyTMs, falseSwipeTM: game.falseSwipeTM, bossQuest: game.bossQuest, megaBossBeaten: game.megaBossBeaten, megaNextAt: game.megaNextAt, starterChosen: game.starterChosen, labShinies: game.labShinies, reported: game.reported, trained: game.trained, spartaOpen: game.spartaOpen,
       map: overworld.map.id, x: p.tx, y: p.ty, dir: p.dir,
     };
     try { localStorage.setItem(slotKey(this.slotId), JSON.stringify(d)); } catch (e) { return false; }
@@ -140,6 +140,7 @@ const saveGame = {
     game.labShinies = Array.isArray(d.labShinies) && d.labShinies.length === 3 ? d.labShinies.map(Boolean) : null;
     game.reported = !!d.reported;
     game.trained = !!d.trained;
+    game.spartaOpen = !!d.spartaOpen;
     const start = startMapId();
     const map = MAPS[d.map] && (MAPS[d.map] === MAPS.meadow) === (start === 'meadow') ? d.map : start;
     const m = MAPS[map];

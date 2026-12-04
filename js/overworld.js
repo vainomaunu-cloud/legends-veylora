@@ -7,6 +7,9 @@ const PROF_NAME = 'PROFESSOR BIRCH';   // LEGENDS OLYMPOS: gives you your first 
 const STARTERS = ['deter', 'hephig', 'poscher'];   // the three LEGENDS OLYMPOS starters (grass, fire, water)
 // the wild OLYMPOS creatures you have caught (for the second MISSION: report your findings to the professor)
 const wildFinds = () => game.caught.filter(id => SPECIES[id] && SPECIES[id].world === 'olympos' && SPECIES[id].catchRate > 0);
+// the SPARTAN TRAINER on the road to SPARTA and his creatures (the fourth MISSION)
+const SPARTAN_NAME = 'SPARTAN TRAINER';
+const SPARTAN_TEAM = [{ species: 'wormoll', level: 8 }, { species: 'aposllug', level: 9 }, { species: 'cadoom', level: 10 }];
 // the highest level among your creatures (for the third MISSION: train a creature to level 10)
 const bestLevel = () => Math.max(0, ...[...game.party, ...game.pc].map(m => m.level));
 const MISSION_LEVEL = 10;
@@ -429,7 +432,7 @@ const MAPS = {
       'TT..*.....*..HHH..*.....,...TT',
       'TT.,...,...S.HDH......*.....TT',
       'TT....*...*...=...,....*..,.TT',
-      'TT..,.....,...P...*.........TT',
+      'TT..,.....,...P...*.=========X',   // path east to SPARTA (the SPARTAN TRAINER blocks it)
       'TT.*...*.......*.......,..*.TT',
       'TT....BB...,.......*...BB...TT',
       'TT.,.BBBB..*...,......BBBB..TT',
@@ -439,8 +442,43 @@ const MAPS = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: { '24,4': { to: 'lab', x: 7, y: 8, dir: 'up' } },   // the LABORATORIO door
-    sign: 'OLYMPOS MEADOW\nA grassy meadow in the world of LEGENDS OLYMPOS. Your adventure starts here! In the middle of the meadow is the ' + CENTER_NAME + ': it heals your creatures and sells balls. In the north-east is ' + PROF_NAME + "'S LABORATORY.",
+    warps: {
+      '24,4': { to: 'lab', x: 7, y: 8, dir: 'up' },   // the LABORATORIO door
+      '29,11': { to: 'sparta', x: 1, y: 12, dir: 'right' },
+    },
+    npcs: ['spartan'],   // the SPARTAN TRAINER on the road to SPARTA
+    sign: 'OLYMPOS MEADOW\nA grassy meadow in the world of LEGENDS OLYMPOS. Your adventure starts here! In the middle of the meadow is the ' + CENTER_NAME + ': it heals your creatures and sells balls. In the north-east is ' + PROF_NAME + "'S LABORATORY. East: SPARTA.",
+  },
+  // SPARTA (LEGENDS OLYMPOS), east of the meadow behind the SPARTAN TRAINER: a destroyed village where even the trees keep burning
+  // U burnt-out stone house (3x3, sprites/ruins_sparta.png)  T burning tree  * glowing embers  = broken flagstones
+  sparta: {
+    name: 'SPARTA',
+    tiles: 'tilesSparta', rustle: 'bushRustleOlympos', shade: '#1e1614', music: 'hyujal', burning: true,
+    rows: [
+      'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TT..*..,.....=.....,..*TTT',
+      'TT.UUU..T....=...UUU....TT',
+      'TT.UUU.......=...UUU..T.TT',
+      'TT.UUU..*....=...UUU....TT',
+      'TT...=.......=.....=..,.TT',
+      'TT.,.=========.=====..*.TT',
+      'TT...,.....*.=.....,....TT',
+      'TT.T....UUU..=...T..UUU.TT',
+      'TT...*..UUU..=.*....UUU.TT',
+      'TT..S...UUU..=...,..UUU.TT',
+      'X=============......=...TT',
+      'TT.*....T.....,.....=.T.TT',
+      'TT.UUU......*....UUU=...TT',
+      'TT.UUU..,.T......UUU=..*TT',
+      'TT.UUU....*..,...UUU=...TT',
+      'TTT....,.....T.......*.TTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    encounters: [],
+    warps: { '0,12': { to: 'meadow', x: 28, y: 11, dir: 'left' } },
+    sign: 'SPARTA\nOnce a proud village of warriors. Now the houses are burnt-out ruins, and the trees have been burning for so long that nobody remembers when the fire started... West: OLYMPOS MEADOW.',
   },
   // inside the LABORATORIO: PROFESSORI KOIVU gives you your first creature (DETER, HEPHIG or POSCHER)
   // M lab machine  S whiteboard  V potted plant  G table with a PYYDYSPALLO (the three starters)
@@ -534,6 +572,11 @@ for (const [id, m] of Object.entries(MAPS)) {
     const isHouse = (cx, cy) => cy >= 0 && cx >= 0 && 'KO'.includes(m.rows[cy][cx]);
     if (m.rows[y][x] === 'K' && !isHouse(x - 1, y) && !isHouse(x, y - 1)) m.houses.push({ x, y, style: m.houses.length % 5 });
   }
+  // SPARTA ruins: the top-left U of each 3x3 block (style 0-2 in reading order)
+  m.ruins = [];
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    if (m.rows[y][x] === 'U' && m.rows[y][x - 1] !== 'U' && (y === 0 || m.rows[y - 1][x] !== 'U')) m.ruins.push({ x, y, style: m.ruins.length % 3 });
+  }
   // barns: the top-left N of each 4x3 barn block
   m.barns = [];
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
@@ -582,7 +625,7 @@ function bigTreesFor(m) {
   m.bigTreeSeed = seedText; m.bigTreeList = list;
   return list;
 }
-const TILE_INDEX = { '.': 0, ',': 1, '=': 2, 'P': 2, 'X': 2, '*': 3, 'B': 6, 'M': 7, 'S': 9, 'H': 0, 'D': 0, '~': 13, '#': 15, '|': 16, 'Q': 2, 'R': 2, ':': 17, 'A': 0, 'E': 0, 'K': 0, 'O': 0, 'Y': 15, 'N': 0, 'W': 0, 'G': 13, 'C': 0, 'L': 0, 'J': 0, 'V': 3 };   // L laboratory (4x3, sprites/lab.png), J its door, V potted plant
+const TILE_INDEX = { '.': 0, ',': 1, '=': 2, 'P': 2, 'X': 2, '*': 3, 'B': 6, 'M': 7, 'S': 9, 'H': 0, 'D': 0, '~': 13, '#': 15, '|': 16, 'Q': 2, 'R': 2, ':': 17, 'A': 0, 'E': 0, 'K': 0, 'O': 0, 'Y': 15, 'N': 0, 'W': 0, 'G': 13, 'C': 0, 'L': 0, 'J': 0, 'V': 3, 'U': 0 };   // L laboratory (4x3, sprites/lab.png), J its door, V potted plant
 const WALL_FACE = 11, WALL_TOP = 12;   // maps with walls: true (REGI TEMPPELI) draw T as bricks
 // walls: 'space' (MADONREIKÄ) draws T as open space, with the rock edge (WALL_FACE) right below the floor
 const SHARD_TOTAL = 5;                 // REGI SHARDs to find (one per map with `shard`)
@@ -615,7 +658,7 @@ const totalBalls = () => BALL_TYPES.reduce((n, b) => n + game[b.key], 0);
 const BUSH_FRONT = 10, TREE_A = 11, TREE_B = 12;
 const AUTUMN_TREE = 13, AUTUMN_BUSH = 16, AUTUMN_FRONT = 19;   // tiles_olympos.png: yellow, red, orange versions of each
 const autumnColor = (x, y) => (x * 7 + y * 13 + ((x * y) >> 1)) % 3;   // which of the three colours a tree / bush gets
-const SOLID = new Set(['T', 'S', 'H', 'D', 'M', '~', 'Q', 'R', 'A', 'E', 'K', 'O', 'Y', 'N', 'W', 'G', 'C', 'L', 'V']);
+const SOLID = new Set(['T', 'S', 'H', 'D', 'M', '~', 'Q', 'R', 'A', 'E', 'K', 'O', 'Y', 'N', 'W', 'G', 'C', 'L', 'V', 'U']);
 const DIR_ROW = { down: 0, up: 1, left: 2, right: 3 };
 const WALK_SPEED = 1.5;        // pixels per frame (16 px tile = about 11 frames)
 const TREE_LIFT = 6;           // trees are drawn this many px up so the rows overlap
@@ -639,6 +682,7 @@ const MINI_COLORS_MAP = {
   space: { '.': '#4a4460', ',': '#4a4460', '*': '#38d8f0', '=': '#2a2440', 'T': '#0a0818', 'M': '#c050f0', 'S': '#7a7498', 'W': '#c050f0' },
   duo: { '.': '#7cd860', ',': '#7cd860', '*': '#7ad8ff', '=': '#e2c489', 'X': '#e2c489', 'T': '#0a0a26', 'B': '#3f9a44', 'M': '#c8a040', 'S': '#8a5a2c' },
   meadow: { '.': '#e89a3a', ',': '#e89a3a', '*': '#f7bd5e', 'T': '#8e1e1e', 'B': '#e8c020', 'H': '#a0a0ac', 'D': '#a0a0ac', 'L': '#4a6a9a', 'J': '#4a6a9a' },
+  sparta: { '.': '#564a44', ',': '#564a44', '*': '#ff8a20', '=': '#8c8278', 'X': '#8c8278', 'T': '#2a201c', 'U': '#d8ccb0', 'S': '#8a5a2c' },
   lab: { '.': '#e8eaf0', ',': '#e8eaf0', '=': '#4a78c8', 'X': '#4a78c8', 'T': '#2e3446', 'M': '#9aa4b8', 'S': '#ffffff', 'V': '#3f9a44', 'G': '#a06a3c' },
   grave: { '.': '#4e5e4a', ',': '#4e5e4a', '*': '#ffc040', '=': '#6e6458', 'X': '#6e6458', 'T': '#232a22', 'B': '#6a5e4e', 'M': '#ffc040', 'S': '#4a3a2a', 'G': '#8c8c98', 'Y': '#2c2c34', 'C': '#8e8e9a' },
 };
@@ -766,6 +810,33 @@ const NPCS = {
     },
   },
   // LEGENDS OLYMPOS: PROFESSORI KOIVU in the LABORATORIO gives you your first creature.
+  // LEGENDS OLYMPOS: the SPARTAN TRAINER blocks the road to SPARTA until you beat him (the fourth MISSION, after training a creature to level 10)
+  spartan: {
+    sprite: 'spartanTrainer',
+    pos: () => (game.spartaOpen ? { x: 27, y: 10, dir: 'down' } : { x: 28, y: 11, dir: 'left' }),
+    *talk() {
+      const N = SPARTAN_NAME;
+      if (game.spartaOpen) {
+        yield* textBox.say(`${N}: SPARTA lies behind me. The whole village burned down, and the trees there are still burning... Be careful in there!`);
+        return;
+      }
+      if (!game.trained) {
+        yield* textBox.say(`${N}: Halt! Nobody gets into SPARTA. Only a trainer with a creature at level ${MISSION_LEVEL} may challenge me.`);
+        return;
+      }
+      yield* textBox.say(`${N}: So you have trained a strong creature. If you want to get into SPARTA, you must beat me first!`);
+      startEncounter(null, 'walk', { enemy: {
+        name: N,
+        team: SPARTAN_TEAM,
+        reward: 200,
+        *onWin() {
+          game.spartaOpen = true;
+          yield* textBox.say(`${N}: You are a true warrior! I will let you through.`);
+          yield* textBox.say('MISSION COMPLETE! The road to SPARTA is open.');
+        },
+      } });
+    },
+  },
   // The three starters wait in balls on the table; each is shiny 1 in 20 (rolled once and saved, so you can see it before choosing).
   professor: {
     sprite: 'professor',
@@ -1416,6 +1487,7 @@ const overworld = {
         if (x - camX < -16 || x - camX > W) continue;
         const v = m.autumn ? AUTUMN_TREE + autumnColor(x >> 3, ty) : ((x >> 3) * 7 + ty * 3) % 3 === 0 ? TREE_B : TREE_A;
         drawFrame(tiles, v, 16, 16, x - camX, ty * TILE - TREE_LIFT - camY);
+        if (m.burning) this.drawFlames(x - camX + 2, ty * TILE - TREE_LIFT - camY + 6, (x >> 2) + ty * 5, 3);   // SPARTA: the trees keep burning
         if (this.birds && x % TILE === 0 && this.birds.has(`${x / TILE},${ty}`)) {   // HUMMIRD perched on the palm
           const bob = Math.floor((this.t + x) / 24) % 2;
           drawFrame(IMG.hummirdSmall, bob, 16, 16, x - camX + 1, ty * TILE - TREE_LIFT - camY - 9 - bob);
@@ -1432,6 +1504,10 @@ const overworld = {
         drawFrame(IMG.regiShard, Math.floor(this.t / 30) % 3 === 0 ? 1 : 0, 16, 16, m.shard.x * TILE - camX, ty * TILE - camY - 2 - bob);
       }
       for (const h of m.houses) if (ty === h.y + 2) drawFrame(IMG.houses, h.style, 48, 48, h.x * TILE - camX, h.y * TILE - camY);
+      for (const r of m.ruins) if (ty === r.y + 2) {   // SPARTA: burnt-out house, still on fire here and there
+        drawFrame(IMG.ruinsSparta, r.style, 48, 48, r.x * TILE - camX, r.y * TILE - camY);
+        this.drawFlames(r.x * TILE - camX + 6 + r.style * 9, r.y * TILE - camY + 18, r.x * 7 + r.y, 3);
+      }
       for (const b of m.barns) if (ty === b.y + 2) ctx.drawImage(IMG.barn, b.x * TILE - camX, (b.y - 1) * TILE - camY);   // roof reaches one row up
       if (m.church && ty === m.church.y + 3) ctx.drawImage(IMG.church, m.church.x * TILE - camX, (m.church.y - 3) * TILE - camY);   // roof and steeple reach 3 rows up
       if (m.lab && ty === m.lab.y + 2) ctx.drawImage(IMG.lab, m.lab.x * TILE - camX, m.lab.y * TILE - camY);   // LEGENDS OLYMPOS LABORATORIO
@@ -1477,10 +1553,11 @@ const overworld = {
     if (m.wisps) this.drawGlow(['#d8e8d0', '#c8d0ff'], 0.14);   // HAUTAUSMAA: a little gloom and pale lights drifting in the fog
     if (m.shootingStars) this.drawShootingStars();
     if (m.snowfall) this.drawSnowfall();
+    if (m.burning) this.drawEmbers();
     if (!menuBox.active) this.drawMinimap(px, py);
 
     if (this.banner) this.drawBanner();
-    else if (game.world === 'olympos' && !game.trained && !textBox.visible) this.drawMission();
+    else if (game.world === 'olympos' && !game.spartaOpen && !textBox.visible) this.drawMission();
     if (this.starterPreview) this.drawStarterPreview();
     if (this.showWallet) {
       drawBox(4, 4, 92, 78);
@@ -1606,6 +1683,40 @@ const overworld = {
     }
   },
 
+  // SPARTA: little flickering flames (n of them, spread over 12 px) with their bottoms at (x, y)
+  drawFlames(x, y, seed, n) {
+    for (let k = 0; k < n; k++) {
+      const fx = Math.round(x + ((seed * 7 + k * 5) % 12)), base = Math.round(y + ((seed + k * 3) % 4));
+      const f = Math.floor(this.t / 6 + k * 2 + seed) % 4, h = [7, 10, 8, 11][f];
+      const sway = f === 1 ? 1 : f === 3 ? -1 : 0;
+      ctx.fillStyle = 'rgba(255,120,20,0.22)';   // warm glow around the flame
+      ctx.fillRect(fx - 4, base - h - 1, 9, h + 3);
+      ctx.fillStyle = '#c82818';
+      ctx.fillRect(fx - 2, base - 4, 5, 4);
+      ctx.fillRect(fx - 1, base - h + 3, 3, h - 3);
+      ctx.fillRect(fx + sway, base - h, 1, 3);
+      ctx.fillStyle = '#ff8a20';
+      ctx.fillRect(fx - 1, base - 5, 3, 4);
+      ctx.fillRect(fx + (sway > 0 ? 1 : 0), base - h + 3, 1, h - 6);
+      ctx.fillStyle = '#ffd848';
+      ctx.fillRect(fx, base - 4, 1, 3);
+    }
+  },
+
+  // SPARTA: a warm, smoky tint and sparks drifting up from the fires
+  drawEmbers() {
+    const t = this.t;
+    ctx.fillStyle = 'rgba(120,30,0,0.13)';
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 34; i++) {
+      const speed = 0.3 + (i % 4) * 0.12;
+      const x = ((i * 53 + Math.sin(t / 30 + i) * 5) % W + W) % W;
+      const y = H + 5 - ((i * 41 + t * speed) % (H + 10));
+      ctx.fillStyle = i % 3 === 0 ? '#ffd848' : i % 3 === 1 ? '#ff8a20' : '#d83018';
+      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+  },
+
   // floating glowing specks (HYUJAL METSÄ)
   drawGlow(colors = ['#9fe3ff', '#e3b5ff'], dim = 0.16) {
     if (dim) { ctx.fillStyle = `rgba(30,0,70,${dim})`; ctx.fillRect(0, 0, W, H); }
@@ -1705,6 +1816,7 @@ const overworld = {
     yield* textBox.say(`MISSION COMPLETE! ${m.name} reached level ${m.level}!`);
     game.greatBalls += 3;
     yield* textBox.say(`${PROF_NAME} sent you a reward: you got 3 ${GREAT_NAME}S!`);
+    yield* textBox.say(`A new MISSION: beat the ${SPARTAN_NAME} on the road east of the meadow to get into SPARTA!`);
     saveGame.save(true);
   },
 
@@ -1712,7 +1824,8 @@ const overworld = {
     const prof = PROF_NAME.replace('PROFESSOR', 'PROF.');
     const text = !game.starterChosen ? `MISSION: GO TO ${PROF_NAME}'S LAB TO GET YOUR STARTER`
       : !game.reported ? `MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO ${prof}`
-      : `MISSION: TRAIN A CREATURE TO LEVEL ${MISSION_LEVEL} (BEST: LV${bestLevel()})`;
+      : !game.trained ? `MISSION: TRAIN A CREATURE TO LEVEL ${MISSION_LEVEL} (BEST: LV${bestLevel()})`
+      : `MISSION: BEAT THE TRAINER IN FRONT OF SPARTA TO GET IN`;
     const lines = wrapText(text, 164);
     const h = 8 + lines.length * 9;
     drawBox(4, 4, 176, h);
