@@ -46,6 +46,7 @@ const WILD_LEVELS = {
   duo: [5, 13],       // DUO LANDS (DOSOLO evolves at 14)
   grave: [10, 18],    // HAUTAUSMAA (GRAVEY evolves at 16)
   meadow: [2, 8],     // OLYMPOKSEN NIITTY (WORMOLL evolves at 7)
+  sparta: [9, 15],    // SPARTA (SPARDUDE evolves at 11)
 };
 
 function wildLevel() {

@@ -2,6 +2,7 @@
 // the bush creatures of the OLYMPOS meadow: evolve at 7 and 13 (see olymposMon below)
 const WILD_OLYMPOS = { evolveAt: [7, 13], coins: [20, 35, 60], catchRate: [0.7, 0.45, 0.3] };
 const WILD_SLUGS = { evolveAt: [16], coins: [30, 70], catchRate: [0.5, 0.25] };   // APOSLLUG -> APPOLASUG
+const WILD_SPARTA = { evolveAt: [11, 18], coins: [30, 55, 90], catchRate: [0.6, 0.4, 0.25] };   // SPARDUDE -> KINGILER -> KINGLEM (SPARTA)
 const SPECIES = {
   amperite: {
     name: 'AMPERITE',
@@ -437,11 +438,16 @@ const SPECIES = {
   // sun slugs of the OLYMPOS meadow (fire type): APOSLLUG -> APPOLASUG at level 16, which learns FLAME SPIN
   aposllug: olymposMon('APOSLLUG', 'aposllug', { hp: 50, atk: 45, def: 50, spa: 60, spd: 55, spe: 40 }, ['energypulse', 'sunpower', 'slimepulse'], 1, 'appolasug', WILD_SLUGS),
   appolasug: olymposMon('APPOLASUG', 'appolasug', { hp: 75, atk: 65, def: 75, spa: 95, spd: 80, spe: 60 }, ['flamespin', 'energypulse', 'sunpower', 'slimepulse'], 2, null, WILD_SLUGS),
+  // magma creatures of SPARTA (fire type): SPARDUDE -> KINGILER at 11 (learns MAGMA THROW) -> KINGLEM at 18 (learns SELF DESTRUCTION)
+  spardude: olymposMon('SPARDUDE', 'spardude', { hp: 50, atk: 60, def: 65, spa: 40, spd: 45, spe: 35 }, ['rockthrow', 'magmaeruption'], 1, 'kingiler', WILD_SPARTA),
+  kingiler: olymposMon('KINGILER', 'kingiler', { hp: 70, atk: 85, def: 85, spa: 55, spd: 60, spe: 45 }, ['magmathrow', 'rockthrow', 'magmaeruption'], 2, 'kinglem', WILD_SPARTA),
+  kinglem: olymposMon('KINGLEM', 'kinglem', { hp: 95, atk: 115, def: 110, spa: 70, spd: 75, spe: 50 }, ['selfdestruct', 'magmathrow', 'rockthrow', 'magmaeruption'], 3, null, WILD_SPARTA),
 };
 SPECIES.aposllug.fire = SPECIES.appolasug.fire = true;
+SPECIES.spardude.fire = SPECIES.kingiler.fire = SPECIES.kinglem.fire = true;
 
 // fire type: the creature gets stronger in the sun (SUN POWER): 1.5x attack and defence
-const FIRE_MOVES = ['firespin', 'flamethrower', 'flametornado', 'firepunch', 'flamespin'];
+const FIRE_MOVES = ['firespin', 'flamethrower', 'flametornado', 'firepunch', 'flamespin', 'magmathrow'];
 const isFireType = m => { const sp = SPECIES[m.species] || {}; return sp.fire !== undefined ? sp.fire : (sp.moves || []).some(id => FIRE_MOVES.includes(id)); };
 
 // a LEGENDS OLYMPOS creature: a starter line from the LABORATORIO, or (with wild) a bush creature of the meadow
@@ -493,6 +499,9 @@ const MOVES = {
   sunpower: { id: 'sunpower', name: 'SUN POWER', power: 0, powerText: '-', acc: 100, pp: 5, special: true, sun: 5, anim: 'sun' },   // sunny for 5 turns: fire types 1.5x attack and defence
   slimepulse: { id: 'slimepulse', name: 'SLIME PULSE', power: 70, acc: 100, pp: 15, special: true, poison: 0.2, anim: 'acidpulse' },
   flamespin: { id: 'flamespin', name: 'FLAME SPIN', power: 90, acc: 95, pp: 10, special: true, burn: 0.2, anim: 'firespin' },
+  rockthrow: { id: 'rockthrow', name: 'ROCK THROW', power: 50, acc: 90, pp: 15, special: false, anim: 'rockthrow' },
+  magmaeruption: { id: 'magmaeruption', name: 'MAGMA ERUPTION', power: 0, powerText: '-', acc: 100, pp: 10, special: false, magma: true, anim: 'magmaeruption' },   // attack 1.5x, but the magma hurts it a little every turn
+  magmathrow: { id: 'magmathrow', name: 'MAGMA THROW', power: 85, acc: 90, pp: 10, special: false, burn: 0.2, anim: 'magmathrow' },
   corngun: { id: 'corngun', name: 'CORN GUN', power: 85, acc: 95, pp: 15, special: false, flinch: 0.2, anim: 'corngun' },
   // EYEBALDON: a piercing stare that can freeze the target in place
   staringeye: { id: 'staringeye', name: 'STARING EYE', power: 85, acc: 100, pp: 10, special: true, paralyze: 0.3, anim: 'staringeye' },
@@ -610,7 +619,7 @@ function healParty() {
 function calcDamage(att, def, move) {
   // burn halves physical attacks; BABYDOLL EYES / CHARM lower them (atkStage -1..-3)
   const sun = battle.weather === 'sun';   // SUN POWER: fire types attack and defend 1.5x
-  const A = (move.special ? att.spa : att.atk * (att.status === 'brn' ? 0.5 : 1) * 2 / (2 - (att.atkStage || 0))) * (sun && isFireType(att) ? 1.5 : 1);
+  const A = (move.special ? att.spa : att.atk * (att.status === 'brn' ? 0.5 : 1) * 2 / (2 - (att.atkStage || 0))) * (sun && isFireType(att) ? 1.5 : 1) * (att.magma ? 1.5 : 1);
   const D = (move.special ? def.spd : def.def) * (2 + Math.max(0, def.defStage || 0)) / 2 * (sun && isFireType(def) ? 1.5 : 1);   // GRAVE SHIELD raises defStage 0..3
   let dmg = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * movePower(move, att, def) * A / D) / 50) + 2;
   const crit = Math.random() < (move.highCrit ? 1 / 8 : 1 / 16);   // PSYCHO CUT crits twice as often
@@ -652,6 +661,7 @@ const speedOf =m => m.spe * (m.status === 'par' ? 0.5 : 1) * 2 / (2 - (m.speStag
 const BATTLE_BG = {
   forest: { sky: '#e4f2d0', far: '#b2dc98', near: '#95ca7c', ground: '#bfe39a', speck: '#a9d684', platDark: '#7fb85a', plat: '#98cf6c' },
   meadow: { sky: '#fcecd2', far: '#f0c050', near: '#e07a2c', ground: '#f2b468', speck: '#e0964a', platDark: '#c46a24', plat: '#e08a3a' },   // OLYMPOKSEN NIITTY: autumn, orange grass and yellow / orange trees
+  sparta: { sky: '#3a1e18', far: '#6a2a18', near: '#4a3a34', ground: '#5a4e48', speck: '#ff8a20', platDark: '#2e2624', plat: '#4a403a' },   // SPARTA: smoky red sky, ash ground with embers
   temple: { sky: '#d8b0e4', far: '#a878c0', near: '#8752b4', ground: '#c89ad8', speck: '#b48ad4', platDark: '#6a3a94', plat: '#a47cc0', glow: true },
   snow: { sky: '#e8f0fa', far: '#c8d8ea', near: '#a8c0d8', ground: '#f4f8fc', speck: '#d4e0ee', platDark: '#b8c8dc', plat: '#dfeaf5' },
   sea: { sky: '#d6efff', far: '#a6d6f2', near: '#86c4ec', ground: '#62b2e8', speck: '#8ccaf2', platDark: '#cbaa5e', plat: '#f2db9a' },
@@ -694,7 +704,7 @@ const battle = {
     }
     this.foe.shiny = hasShinyArt(this.foe.species) && (opts.shiny !== undefined ? !!opts.shiny
       : this.kind === 'wild' && !SPECIES[this.foe.species].legendary && Math.random() < shinyChance(this.foe.species));
-    for (const m of game.party) { m.speStage = 0; m.atkStage = 0; m.evaStage = 0; m.defStage = 0; m.flinch = false; m.trapTurns = 0; }
+    for (const m of game.party) { m.speStage = 0; m.atkStage = 0; m.evaStage = 0; m.defStage = 0; m.flinch = false; m.trapTurns = 0; m.magma = false; }
     this.tint = 0; this.tintRGB = null;
     this.thrown = null; this.parts = null; this.waves = null; this.webFx = null; this.slashes = null;
     this.evo = null;
@@ -805,7 +815,7 @@ const battle = {
     } else if (this.kind === 'regi') {
       yield* textBox.say(`${foe.name} woke up on its stone pedestal!`);
     } else {
-      yield* textBox.say(this.from === 'fish' ? `A wild ${foe.name} rose from the water!` : this.from === 'palm' ? `A wild ${foe.name} swooped down from a palm!` : this.from === 'space' ? `ULTRA BEAST ${foe.name} attacked you!` : this.from === 'walk' ? `A wild ${foe.name} attacked you!` : this.from === 'surf' ? `A wild ${foe.name} rose from the waves!` : `A wild ${foe.name} jumped out of the bush!`);
+      yield* textBox.say(this.from === 'fish' ? `A wild ${foe.name} rose from the water!` : this.from === 'palm' ? `A wild ${foe.name} swooped down from a palm!` : this.from === 'space' ? `ULTRA BEAST ${foe.name} attacked you!` : this.from === 'walk' ? `A wild ${foe.name} attacked you!` : this.from === 'surf' ? `A wild ${foe.name} rose from the waves!` : this.from === 'ash' ? `A wild ${foe.name} crawled out of the hot ashes!` : `A wild ${foe.name} jumped out of the bush!`);
     }
     if (foe.shiny) yield* textBox.say(`Wow! It is a SHINY ${foe.name}!`);
     yield* tween(18, k => { this.trainer.x = Math.round(36 - 110 * k); });
@@ -906,6 +916,7 @@ const battle = {
       if (m.status === 'psn') effects.push(['psn', m.maxHp / 8, `${name} is hurt by poison!`]);
       if (m.status === 'brn') effects.push(['brn', m.maxHp / 16, `${name} is hurt by its burn!`]);
       if (m.trapTurns > 0) effects.push(['trap', m.maxHp / 8, `The fire vortex burns ${name}!`]);
+      if (m.magma) effects.push(['magma', m.maxHp / 16, `${name} is hurt by its own magma!`]);
       for (const [kind, dmg, text] of effects) {
         if (m.hp <= 0) break;
         yield* (kind === 'psn' ? this.poisonFx(v) : this.burnFx(v));
@@ -938,7 +949,7 @@ const battle = {
       if (m.hp <= 0) { yield* textBox.say(`${m.name} has fainted and cannot fight.`); continue; }
       // call the current one back
       const old = this.me, mv = this.meV;
-      old.speStage = 0; old.atkStage = 0; old.evaStage = 0; old.defStage = 0; old.trapTurns = 0; old.flinch = false;
+      old.speStage = 0; old.magma = false; old.atkStage = 0; old.evaStage = 0; old.defStage = 0; old.trapTurns = 0; old.flinch = false;
       yield* textBox.say(`Come back, ${old.name}!`, { auto: 6, keep: true });
       this.addFx('spark', mv.x + 32, mv.y + 36, [0, 0, 1, 1, 2, 2]);
       yield* tween(12, k => { mv.scale = 1 - 0.9 * k; });
@@ -947,7 +958,7 @@ const battle = {
       textBox.hide();
       yield* wait(8);
       this.me = m;
-      m.speStage = 0; m.atkStage = 0; m.evaStage = 0; m.defStage = 0; m.trapTurns = 0; m.flinch = false;
+      m.speStage = 0; m.atkStage = 0; m.evaStage = 0; m.defStage = 0; m.trapTurns = 0; m.flinch = false; m.magma = false;
       yield* this.sendOut();
       return true;
     }
@@ -1226,6 +1237,17 @@ const battle = {
       textBox.hide();
       return;
     }
+    if (move.magma) {   // MAGMA ERUPTION: no damage, the magma inside boils over: attack 1.5x until it leaves the battle, but it hurts a little every turn
+      yield* this.animMagma(av);
+      const who = att === this.me ? att.name : this.foeName(att);
+      if (att.magma) yield* textBox.say(`${who} is already full of magma! Nothing happened.`);
+      else {
+        att.magma = true;
+        yield* textBox.say(`${who} erupted with magma! Its attack rose, but the magma will hurt it every turn!`);
+      }
+      textBox.hide();
+      return;
+    }
     if (move.sun) {   // SUN POWER: no damage, the sun shines brightly for a few turns (fire types 1.5x attack and defence)
       yield* this.animSun(av);
       if (this.weather === 'sun') yield* textBox.say('But the sun is already shining!');
@@ -1247,6 +1269,8 @@ const battle = {
     else if (move.anim === 'buzz') yield* this.animBuzz(av, dv);
     else if (move.anim === 'slash') yield* this.animSlash(av, dv);
     else if (move.anim === 'mud') yield* this.animMud(av, dv);
+    else if (move.anim === 'rockthrow') yield* this.animRockThrow(av, dv);
+    else if (move.anim === 'magmathrow') yield* this.animMagmaThrow(av, dv);
     else if (move.anim === 'fairy') yield* this.animFairy(av, dv);
     else if (move.anim === 'drain') yield* this.animGiga(av, dv);
     else if (move.anim === 'jab') yield* this.animJab(av, dv, mine ? 1 : -1);
@@ -1372,6 +1396,44 @@ const battle = {
     this.addFx('hit', dv.x + 32, dv.y + 36, [0, 0, 1, 1, 1]);
     this.shake = 6;
     yield* wait(6);
+  },
+
+  // ROCK THROW: a few grey rocks fly in an arc and thud into the target
+  *animRockThrow(av, dv) {
+    av.pose = 'attack';
+    yield* this.animParticles(av, dv, { count: 3, gap: 6, dur: 20, arc: 26, colors: ['#8c8278', '#5e544e', '#a89c86'], size: 6 });
+    av.pose = 'idle';
+    this.addFx('hit', dv.x + 32, dv.y + 36, [0, 0, 1, 1, 1]);
+    this.shake = 7;
+    yield* wait(6);
+  },
+
+  // MAGMA THROW: glowing lumps of magma fly in an arc, and the target is caught in flames
+  *animMagmaThrow(av, dv) {
+    av.pose = 'attack';
+    yield* this.animParticles(av, dv, { count: 5, gap: 4, dur: 20, arc: 22, colors: ['#ff5010', '#ffb020', '#c82818', '#3a2a24'], size: 5 });
+    av.pose = 'idle';
+    this.shake = 6;
+    yield* this.burnFx(dv);
+  },
+
+  // MAGMA ERUPTION: a red glow, and magma bursts up out of the creature
+  *animMagma(av) {
+    av.pose = 'attack';
+    this.tintRGB = '220,60,10';
+    const cx = av.x + 32, cy = av.y + 30;
+    for (let i = 0; i < 40; i++) {
+      this.tint = 0.35 * Math.sin(Math.min(1, i / 36) * Math.PI);
+      this.parts = [];
+      for (let n = 0; n < 12; n++) {
+        const k = ((i + n * 5) % 20) / 20, dir = (n % 2 ? 1 : -1) * (4 + (n % 5) * 4);
+        this.parts.push({ x: cx + dir * k, y: cy - 26 * k + 40 * k * k, c: FIRE[n % FIRE.length], s: k < 0.5 ? 4 : 3 });
+      }
+      yield;
+    }
+    this.tint = 0; this.tintRGB = null; this.parts = null;
+    this.shake = 4;
+    av.pose = 'idle';
   },
 
   *animFairy(av, dv) {

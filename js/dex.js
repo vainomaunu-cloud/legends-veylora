@@ -44,7 +44,7 @@ const dexScreen = {
   whereFound(id) {
     const out = [];
     for (const m of Object.values(MAPS)) {
-      for (const e of m.encounters || []) if (e.species === id) out.push(`${m.name}: ${m.encounterTiles ? 'on the rock' : 'bushes'} ${String(+(e.chance * 100).toFixed(1))} %`);
+      for (const e of m.encounters || []) if (e.species === id) out.push(`${m.name}: ${m.encounterFrom === 'ash' ? 'in the ashes' : m.encounterTiles ? 'on the rock' : 'bushes'} ${String(+(e.chance * 100).toFixed(1))} %`);
       for (const e of m.fishing || []) if (e.species === id) out.push(`${m.name}: fishing ${Math.round(e.chance * 100)} %`);
       for (const e of m.surfEncounters || []) if (e.species === id) out.push(`${m.name}: riding a SERPENALGE in the water ${Math.round(e.chance * 100)} %`);
       if (m.wanderers) {   // walking around on the map: its share of the creatures there

@@ -476,9 +476,15 @@ const MAPS = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTT',
       'TTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    encounters: [],
+    // chance per step on the ash: magma creatures crawl out (SPARDUDE -> KINGILER at 11 -> KINGLEM at 18)
+    encounterTiles: '.,', encounterFrom: 'ash',
+    encounters: [
+      { species: 'spardude', chance: 0.07 },
+      { species: 'kingiler', chance: 0.025 },
+      { species: 'kinglem', chance: 0.008 },
+    ],
     warps: { '0,12': { to: 'meadow', x: 28, y: 11, dir: 'left' } },
-    sign: 'SPARTA\nOnce a proud village of warriors. Now the houses are burnt-out ruins, and the trees have been burning for so long that nobody remembers when the fire started... West: OLYMPOS MEADOW.',
+    sign: 'SPARTA\nOnce a proud village of warriors. Now the houses are burnt-out ruins, and the trees have been burning for so long that nobody remembers when the fire started... SPARDUDES, KINGILERS and rare KINGLEMS crawl out of the hot ashes. West: OLYMPOS MEADOW.',
   },
   // inside the LABORATORIO: PROFESSORI KOIVU gives you your first creature (DETER, HEPHIG or POSCHER)
   // M lab machine  S whiteboard  V potted plant  G table with a PYYDYSPALLO (the three starters)
@@ -1178,7 +1184,7 @@ const overworld = {
     const species = this.stepsSinceBattle > 2 && rollEncounter(this.map.encounters);
     if (species) {
       this.stepsSinceBattle = 0;
-      startEncounter(species, this.map.encounterTiles ? 'space' : 'bush');
+      startEncounter(species, this.map.encounterFrom || (this.map.encounterTiles ? 'space' : 'bush'));
       return true;
     }
     return false;
