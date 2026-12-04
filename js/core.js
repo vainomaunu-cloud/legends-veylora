@@ -87,6 +87,7 @@ const SPRITES = {
   lab: 'sprites/lab.png',                 // 64x48 LABORATORIO building on the OLYMPOS meadow
   tilesLab: 'sprites/tiles_lab.png',      // LABORATORIO inside tiles (floor, mat, plant, machines, whiteboard, walls, table with a ball)
   trainerBack: 'sprites/trainer_back.png',// 32x32
+  trainerBackOlympos: 'sprites/trainer_back_olympos.png',   // 32x32 OLYMPOS battle picture: the Greek player from behind (curls, laurel wreath, white tunic)
   tiles: 'sprites/tiles.png',             // 16x16 tiles in one row
   tilesOlympos: 'sprites/tiles_olympos.png',      // OLYMPOS meadow tiles: tiles.png with orange grass
   centerOlympos: 'sprites/center_olympos.png',    // OLYMPOS HOITOLA: center.png with orange grass at its foot
@@ -139,7 +140,7 @@ for (const k of ['psistiel', 'algish', 'serpenalge', 'moonorg', 'binchulin', 'ov
 
 // LEGENDS OLYMPOS starters (48x48): clean copies of your "<name> olympos.png" drawings + frames, normal and shiny,
 // all in sprites/: <name>.png, <name>_blink.png ... and shiny_<name>.png, shiny_<name>_blink.png ...
-const OLYMPOS_MONS = ['deter', 'deterem', 'demeder', 'hephig', 'hestos', 'hephistos', 'poscher', 'podoscher', 'poseigon'];
+const OLYMPOS_MONS = ['deter', 'deterem', 'demeder', 'hephig', 'hestos', 'hephistos', 'poscher', 'podoscher', 'poseigon', 'wormoll', 'cadoom', 'beares'];
 for (const k of OLYMPOS_MONS) {
   for (const pre of ['', 'shiny_']) {
     SPRITES[pre + k] = `sprites/${pre}${k}.png`;

@@ -1,4 +1,6 @@
 // ---------- Species, moves ----------
+// the bush creatures of the OLYMPOS meadow: evolve at 7 and 13 (see olymposMon below)
+const WILD_OLYMPOS = { evolveAt: [7, 13], coins: [20, 35, 60], catchRate: [0.7, 0.45, 0.3] };
 const SPECIES = {
   amperite: {
     name: 'AMPERITE',
@@ -427,17 +429,22 @@ const SPECIES = {
   poscher: olymposMon('POSCHER', 'poscher', { hp: 55, atk: 50, def: 55, spa: 60, spd: 55, spe: 50 }, ['tackle', 'tealbeam', 'mudshot'], 1, 'podoscher'),
   podoscher: olymposMon('PODOSCHER', 'podoscher', { hp: 70, atk: 65, def: 70, spa: 80, spd: 70, spe: 65 }, ['wavecrash', 'tackle', 'tealbeam', 'mudshot'], 2, 'poseigon'),
   poseigon: olymposMon('POSEIGON', 'poseigon', { hp: 90, atk: 85, def: 85, spa: 105, spd: 85, spe: 75 }, ['wavecrash', 'tackle', 'tealbeam', 'mudshot'], 3),
+  // wild OLYMPOS creatures in the meadow bushes: WORMOLL -> CADOOM (level 7) -> BEARES (level 13)
+  wormoll: olymposMon('WORMOLL', 'wormoll', { hp: 40, atk: 40, def: 35, spa: 35, spd: 35, spe: 45 }, ['tackle', 'stickyweb'], 1, 'cadoom', WILD_OLYMPOS),
+  cadoom: olymposMon('CADOOM', 'cadoom', { hp: 50, atk: 45, def: 80, spa: 40, spd: 60, spe: 30 }, ['ironhead', 'tackle', 'stickyweb'], 2, 'beares', WILD_OLYMPOS),
+  beares: olymposMon('BEARES', 'beares', { hp: 70, atk: 60, def: 60, spa: 90, spd: 75, spe: 85 }, ['bugbuzz', 'airslash', 'fairywind', 'tackle'], 3, null, WILD_OLYMPOS),
 };
 
-// a LEGENDS OLYMPOS starter-line creature: only from the LABORATORIO (stage 1) or by evolving (stages 2 and 3)
-function olymposMon(name, key, base, moves, stage, evolveTo) {
+// a LEGENDS OLYMPOS creature: a starter line from the LABORATORIO, or (with wild) a bush creature of the meadow
+// wild: { evolveAt: [first, second], coins, catchRate }; without it the creature is a starter from the LABORATORIO
+function olymposMon(name, key, base, moves, stage, evolveTo, wild) {
   const sp = {
-    name, base, moves, world: 'olympos', starter: stage === 1,
-    xpYield: [65, 140, 220][stage - 1], coins: 0, catchRate: 0, feetY: 0,
+    name, base, moves, world: 'olympos', starter: !wild && stage === 1,
+    xpYield: [65, 140, 220][stage - 1], coins: wild ? wild.coins[stage - 1] : 0, catchRate: wild ? wild.catchRate[stage - 1] : 0, feetY: 0,
     shinyChance: 1 / 20,
     sprites: { front: key, blink: key + 'Blink', hurt: key + 'Hurt', attack: key + 'Attack', back: key + 'Back', backAttack: key + 'BackAttack' },
   };
-  if (evolveTo) { sp.evolveAt = stage === 1 ? 11 : 22; sp.evolveTo = evolveTo; }
+  if (evolveTo) { sp.evolveAt = (wild ? wild.evolveAt : [11, 22])[stage - 1]; sp.evolveTo = evolveTo; }
   return sp;
 }
 
@@ -2642,7 +2649,7 @@ const battle = {
     this.drawBackground();
     if (this.dark > 0) { ctx.fillStyle = `rgba(16,16,48,${this.dark})`; ctx.fillRect(-4, -4, W + 8, H + 8); }
     if (this.tint > 0) { ctx.fillStyle = `rgba(${this.tintRGB || '150,30,0'},${this.tint})`; ctx.fillRect(-4, -4, W + 8, H + 8); }
-    if (this.trainer.show) ctx.drawImage(IMG.trainerBack, 0, 0, 32, 32, this.trainer.x, 48, 64, 64);
+    if (this.trainer.show) ctx.drawImage(game.world === 'olympos' ? IMG.trainerBackOlympos : IMG.trainerBack, 0, 0, 32, 32, this.trainer.x, 48, 64, 64);
     this.drawMoi(this.foeV, true);
     this.drawMoi(this.meV, false);
     if (this.bolt) {

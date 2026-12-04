@@ -9,7 +9,7 @@ Kun peli avataan, valitaan ensin versio:
 - **LEGENDS VEYLORA**: tämä peli, kaikkine paikkoineen ja otuksineen.
 - **LEGENDS OLYMPOS**: oma maailmansa, jossa on samat säännöt ja tekniikat (taistelut, tallennus, reppu ja niin edelleen), mutta ei mitään VEYLORAN paikoista eikä otuksista. Aloitat ruohoiselta **OLYMPOKSEN NIITYLTÄ** ilman otuksia ja saat aloitusotuksen laboratoriosta.
 
-OLYMPOKSEN kartta on 16x16-ruuduista, kuten VEYLORASSA. Niityllä on syksy: ruoho on oranssia, ja puut ja puskat ovat keltaisia, punaisia ja oransseja (`sprites/tiles_olympos.png`: ruudut 0-12 kuten `tiles.png`, sitten puut 13-15, puskat 16-18 ja puskien etuosat 19-21; puskan heilahdus `sprites/bush_rustle_olympos.png`; HOITOLA `sprites/center_olympos.png` on harmaa kivitemppeli pylväineen, katolla kivinen PYYDYSPALLO). Ukkeli näyttää kreikkalaiselta: sillä on kiharat hiukset, laakeriseppele, valkoinen tunika kultaisella vyöllä ja sandaalit (`sprites/player_olympos.png`, samassa järjestyksessä kuin `player.png`). OLYMPOKSEN otusten kuvat tehdään 48x48-kokoisina.
+OLYMPOKSEN kartta on 16x16-ruuduista, kuten VEYLORASSA. Niityllä on syksy: ruoho on oranssia, ja puut ja puskat ovat keltaisia, punaisia ja oransseja (`sprites/tiles_olympos.png`: ruudut 0-12 kuten `tiles.png`, sitten puut 13-15, puskat 16-18 ja puskien etuosat 19-21; puskan heilahdus `sprites/bush_rustle_olympos.png`; HOITOLA `sprites/center_olympos.png` on harmaa kivitemppeli pylväineen, katolla kivinen PYYDYSPALLO). Ukkeli näyttää kreikkalaiselta: sillä on kiharat hiukset, laakeriseppele, valkoinen tunika kultaisella vyöllä ja sandaalit (`sprites/player_olympos.png`, samassa järjestyksessä kuin `player.png`; taistelussa selkä päin `sprites/trainer_back_olympos.png`). OLYMPOKSEN otusten kuvat tehdään 48x48-kokoisina.
 
 Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siellä voi parantaa otukset, ostaa palloja ja käyttää PC:tä, ja sieltä löytyy myös KOKOELMA. KOKOELMASSA näkyvät vain OLYMPOKSEN otukset. TYHJIÄ TM:iä ei myydä, eikä SHINY CHARMia tai BEAST CHARMia jaeta, koska ne kuuluvat VEYLORAAN. Taistelussa 48x48-kuvat piirretään sellaisinaan, VEYLORAN 32x32-kuvat kaksinkertaisina.
 
@@ -24,6 +24,13 @@ Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siel
 - Jokainen aloitusotus on **KIILTÄVÄ** todennäköisyydellä 1/20. Arpa heitetään, kun puhut professorille ensimmäisen kerran, ja se tallentuu. Kiiltävän otuksen kohdalla näkyy valikossa "KIILTÄVÄ!" ja vilkkuva ★.
 - Aloitusotus on tasolla 5. Se kehittyy **tasolla 11** ja toisen kerran **tasolla 22**.
 - Kaikilla OLYMPOKSEN otuksilla on kiiltävät kuvat (`sprites/shiny_<nimi>*.png`). Aloitusotuksia ei löydy luonnosta.
+
+### OLYMPOKSEN NIITYN PUSKAT
+
+- Niityn puskista hyppää OLYMPOKSEN otuksia (tasot 2-8, `WILD_LEVELS.meadow`): **WORMOLL** (yleinen), **CADOOM** (harvinaisempi) ja **BEARES** (harvinainen).
+- Ne ovat yksi kehityssarja: **WORMOLL** → **CADOOM** tasolla **7** → **BEARES** tasolla **13** (`WILD_OLYMPOS` tiedostossa `js/battle.js`).
+- Kaikilla on kiiltävät muodot (sinun piirustuksesi), ja villi otus on kiiltävä samalla todennäköisyydellä kuin VEYLORASSA.
+- Ennen kuin saat aloitusotuksen laboratoriosta, puskista ei hyppää mitään.
 
 Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
 

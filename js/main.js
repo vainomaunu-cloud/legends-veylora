@@ -42,6 +42,7 @@ const WILD_LEVELS = {
   space: [30, 40],    // MADONREIKÄ (ULTRA PEDOT)
   duo: [5, 13],       // DUO LANDS (DOSOLO evolves at 14)
   grave: [10, 18],    // HAUTAUSMAA (GRAVEY evolves at 16)
+  meadow: [2, 8],     // OLYMPOKSEN NIITTY (WORMOLL evolves at 7)
 };
 
 function wildLevel() {

@@ -404,7 +404,12 @@ const MAPS = {
   meadow: {
     name: 'OLYMPOKSEN NIITTY',
     tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#8e1e1e', music: 'overworld', autumn: true,   // autumn: yellow, red and orange trees and bushes
-    encounters: [],   // no creatures here yet: none of VEYLORA's creatures live in OLYMPOS
+    // chance per step in a bush: only OLYMPOS creatures (WORMOLL -> CADOOM at 7 -> BEARES at 13)
+    encounters: [
+      { species: 'wormoll', chance: 0.15 },
+      { species: 'cadoom', chance: 0.06 },
+      { species: 'beares', chance: 0.03 },
+    ],
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -1041,6 +1046,7 @@ const overworld = {
     const tile = this.tileAt(p.tx, p.ty);
     if (tile !== 'B' && !(this.map.encounterTiles || '').includes(tile)) return false;
     if (tile === 'B') this.rustles.push({ x: p.tx, y: p.ty, t: 0 });
+    if (!game.party.length) return false;   // OLYMPOS before the LABORATORIO: no creature of your own yet, so nothing jumps out
     const species = this.stepsSinceBattle > 2 && rollEncounter(this.map.encounters);
     if (species) {
       this.stepsSinceBattle = 0;
