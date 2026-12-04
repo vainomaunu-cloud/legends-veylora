@@ -91,6 +91,7 @@ const SPRITES = {
   tiles: 'sprites/tiles.png',             // 16x16 tiles in one row
   tilesOlympos: 'sprites/tiles_olympos.png',      // OLYMPOS meadow tiles: tiles.png with orange grass
   centerOlympos: 'sprites/center_olympos.png',    // OLYMPOS HOITOLA: center.png with orange grass at its foot
+  bigTreeOlympos: 'sprites/big_tree_olympos.png',  // 48x48 big autumn tree on the OLYMPOS meadow (you walk under it)
   bushRustle: 'sprites/bush_rustle.png',  // 3 frames 16x16
   bushRustleOlympos: 'sprites/bush_rustle_olympos.png',   // OLYMPOS: 3 frames each for yellow, red and orange bushes
   tilesHyujal: 'sprites/tiles_hyujal.png',        // HYUJAL METSÄ tiles (same order as tiles.png)

@@ -5,6 +5,8 @@
 const CENTER_NAME = 'HOITOLA';
 const PROF_NAME = 'PROFESSORI KOIVU';   // LEGENDS OLYMPOS: gives you your first creature in the LABORATORIO
 const STARTERS = ['deter', 'hephig', 'poscher'];   // the three LEGENDS OLYMPOS starters (grass, fire, water)
+// the wild OLYMPOS creatures you have caught (for the second MISSION: report your findings to the professor)
+const wildFinds = () => game.caught.filter(id => SPECIES[id] && SPECIES[id].world === 'olympos' && SPECIES[id].catchRate > 0);
 const BALL_NAME = 'PYYDYSPALLO';
 const BALL_PRICE = 50;
 
@@ -403,7 +405,7 @@ const MAPS = {
   // LEGENDS OLYMPOS: a different world with its own saves. You start here on a grassy meadow; nothing from VEYLORA is here.
   meadow: {
     name: 'OLYMPOKSEN NIITTY',
-    tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#8e1e1e', music: 'overworld', autumn: true,   // autumn: yellow, red and orange trees and bushes
+    tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#8e1e1e', music: 'overworld', autumn: true, bigTrees: 7,   // autumn: yellow, red and orange trees and bushes
     // chance per step in a bush: only OLYMPOS creatures (WORMOLL -> CADOOM at 7 -> BEARES at 13)
     encounters: [
       { species: 'wormoll', chance: 0.15 },
@@ -550,6 +552,33 @@ for (const [id, m] of Object.entries(MAPS)) {
   }
 }
 
+
+// ---------- big walk-under trees (maps with bigTrees: n) ----------
+// Random places on open ground (grass and flowers only, so never over paths, bushes, buildings or signs),
+// picked again for each saved game but always the same within one game.
+const BIG_TREE_GAP = 4;   // tiles between two trees (both ways)
+function bigTreesFor(m) {
+  const seedText = `${saveGame.slotId || 'new'}:${m.id}`;
+  if (m.bigTreeSeed === seedText) return m.bigTreeList;
+  let s = 7;
+  for (const ch of seedText) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const rand = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const open = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && '.,*'.includes(m.rows[y][x]);
+  const spots = [];
+  for (let y = 4; y < m.h - 2; y++) for (let x = 3; x < m.w - 3; x++) {
+    let ok = true;
+    for (let dy = -2; dy <= 0 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (!open(x + dx, y + dy)) { ok = false; break; }
+    if (ok && !(m.spawn && Math.abs(x - m.spawn.x) <= 1 && Math.abs(y - m.spawn.y) <= 2)) spots.push({ x, y });
+  }
+  const list = [];
+  for (let tries = 0; tries < 400 && list.length < m.bigTrees && spots.length; tries++) {
+    const p = spots[Math.floor(rand() * spots.length)];
+    if (list.every(t => Math.abs(t.x - p.x) >= BIG_TREE_GAP || Math.abs(t.y - p.y) >= BIG_TREE_GAP)) list.push(p);
+  }
+  list.sort((a, b) => a.y - b.y);
+  m.bigTreeSeed = seedText; m.bigTreeList = list;
+  return list;
+}
 const TILE_INDEX = { '.': 0, ',': 1, '=': 2, 'P': 2, 'X': 2, '*': 3, 'B': 6, 'M': 7, 'S': 9, 'H': 0, 'D': 0, '~': 13, '#': 15, '|': 16, 'Q': 2, 'R': 2, ':': 17, 'A': 0, 'E': 0, 'K': 0, 'O': 0, 'Y': 15, 'N': 0, 'W': 0, 'G': 13, 'C': 0, 'L': 0, 'J': 0, 'V': 3 };   // L laboratory (4x3, sprites/lab.png), J its door, V potted plant
 const WALL_FACE = 11, WALL_TOP = 12;   // maps with walls: true (REGI TEMPPELI) draw T as bricks
 // walls: 'space' (MADONREIKÄ) draws T as open space, with the rock edge (WALL_FACE) right below the floor
@@ -740,6 +769,24 @@ const NPCS = {
     pos: () => ({ x: 10, y: 4, dir: 'down' }),
     *talk() {
       const N = PROF_NAME;
+      if (game.starterChosen && !game.reported) {   // the second MISSION: catch a wild creature and tell him about it
+        const found = wildFinds();
+        if (!found.length) {
+          yield* textBox.say(`${N}: Mene niityn puskiin ja nappaa villi otus PYYDYSPALLOLLA! Heikennä sitä ensin taistelussa, niin se jää helpommin palloon.`);
+          yield* textBox.say(`${N}: Tule sitten kertomaan, mitä löysit! Palloja saa lisää ${CENTER_NAME}STA.`);
+          return;
+        }
+        const names = found.map(id => SPECIES[id].name + (/[AEIOUYÄÖ]$/.test(SPECIES[id].name) ? 'n' : 'in'));   // WORMOLLin, CADOOMin
+        yield* textBox.say(`${N}: Nappasit ${names.length > 1 ? names.slice(0, -1).join(', ') + ' ja ' + names[names.length - 1] : names[0]}! Kerro, kerro!`);
+        yield* textBox.say(`Kerroit ${PROF_NAME}LLE, mitä löysit niityn puskista.`);
+        yield* textBox.say(`${N}: Mahtavaa! Nämä tiedot auttavat tutkimustani paljon. Kiitos!`);
+        game.reported = true;
+        game.balls += 5;
+        yield* flashScreen(1);
+        yield* textBox.say(`${N}: Ota nämä palkkioksi. Sait 5 PYYDYSPALLOA!`);
+        saveGame.save(true);
+        return;
+      }
       if (game.starterChosen) {
         const m = [...game.party, ...game.pc].find(x => SPECIES[x.species] && x.species === game.starterChosen) || null;
         yield* textBox.say(`${N}: Miten ${m ? m.name : SPECIES[game.starterChosen].name} voi? Pidä siitä hyvää huolta!`);
@@ -773,7 +820,10 @@ const NPCS = {
         yield* flashScreen(2);
         yield* textBox.say(`Sait ${acc}!${shiny ? ' Se on KIILTÄVÄ!' : ''}`);
         yield* textBox.say(`${N}: Hieno valinta! ${sp.name} kehittyy tasolla 11 ja uudelleen tasolla 22.`);
-        yield* textBox.say(`${N}: ${CENTER_NAME} niityn keskellä parantaa otuksesi ja myy palloja. Onnea matkaan!`);
+        yield* textBox.say(`${N}: ${CENTER_NAME} niityn keskellä parantaa otuksesi ja myy palloja.`);
+        game.balls += 5;
+        yield* textBox.say(`${N}: Ja nyt sinulle tehtävä: nappaa villi otus niityn puskista ja tule kertomaan, mitä löysit! Tässä 5 PYYDYSPALLOA alkuun.`);
+        yield* textBox.say('Sait 5 PYYDYSPALLOA!');
         saveGame.save(true);
         return;
       }
@@ -1412,6 +1462,7 @@ const overworld = {
       if (ty === playerRow) this.drawPlayer(px - camX, py - camY, camX, camY);
     }
     if (this.fishing) this.drawFishing(px - camX, py - camY, camX, camY);
+    if (m.bigTrees) this.drawBigTrees(m, px, py, camX, camY);
     this.drawExitArrows(camX, camY);
 
     if (m.glow) this.drawGlow();
@@ -1424,7 +1475,7 @@ const overworld = {
     if (!menuBox.active) this.drawMinimap(px, py);
 
     if (this.banner) this.drawBanner();
-    else if (game.world === 'olympos' && !game.starterChosen && !textBox.visible) this.drawMission();
+    else if (game.world === 'olympos' && !game.reported && !textBox.visible) this.drawMission();
     if (this.starterPreview) this.drawStarterPreview();
     if (this.showWallet) {
       drawBox(4, 4, 92, 78);
@@ -1636,9 +1687,12 @@ const overworld = {
   },
 
   // area name that slides in from the top for a moment
-  // LEGENDS OLYMPOS: the first task, shown at the top until you have your starter
+  // LEGENDS OLYMPOS: the current task at the top: get your starter, then catch a wild creature and report to the professor
   drawMission() {
-    const lines = wrapText(`MISSION: GO TO ${PROF_NAME.replace('PROFESSORI', 'PROFESSOR')}'S LAB TO GET YOUR STARTER`, 164);
+    const prof = PROF_NAME.replace('PROFESSORI', 'PROF.');
+    const text = !game.starterChosen ? `MISSION: GO TO ${PROF_NAME.replace('PROFESSORI', 'PROFESSOR')}'S LAB TO GET YOUR STARTER`
+      : `MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO ${prof}`;
+    const lines = wrapText(text, 164);
     const h = 8 + lines.length * 9;
     drawBox(4, 4, 176, h);
     lines.forEach((l, i) => drawText(ctx, l, 10, 8 + i * 9, i === 0 ? '#c07020' : '#283040'));
@@ -1699,6 +1753,19 @@ const overworld = {
     ctx.fillStyle = '#080808'; ctx.fillRect(hx + face * 3 - (face > 0 ? 0 : 1) - (face > 0 ? 1 : 0), hy - 2, 1, 1);
     ctx.fillStyle = '#2a1a1a'; ctx.fillRect(face > 0 ? hx + 4 : hx - 5, hy + 1, 2, 1);
     return yAt(L / 2) - 2;
+  },
+
+  // OLYMPOS meadow: big autumn trees in random places (fixed for each saved game). You walk under them:
+  // they are drawn over the player, and the one you stand under turns see-through.
+  drawBigTrees(m, px, py, camX, camY) {
+    for (const t of bigTreesFor(m)) {
+      const x = (t.x - 1) * TILE - camX, y = (t.y + 1) * TILE - 48 - camY;
+      if (x < -48 || x > W || y < -48 || y > H) continue;
+      const under = px + 8 > x + camX + 4 && px + 8 < x + camX + 44 && py + 8 > y + camY + 2 && py + 8 < y + camY + 46;
+      if (under) ctx.globalAlpha = 0.55;
+      ctx.drawImage(IMG.bigTreeOlympos, x, y);
+      ctx.globalAlpha = 1;
+    }
   },
 
   drawPlayer(sx, sy, camX, camY) {

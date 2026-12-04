@@ -17,6 +17,7 @@ Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siel
 
 - Niityn koillisnurkassa on **LABORATORIO** (`sprites/lab.png`, sisälattia `sprites/tiles_lab.png`), ja sen sisällä on **PROFESSORI KOIVU** (`sprites/professor.png`).
 - Kunnes sinulla on aloitusotus, ruudun yläreunassa lukee: *MISSION: GO TO PROFESSOR KOIVU'S LAB TO GET YOUR STARTER*.
+- Kun saat aloitusotuksen, saat myös 5 PYYDYSPALLOA ja uuden tehtävän: *MISSION: GO TO CATCH A WILD CREATURE AND REPORT YOUR FINDINGS TO PROF. KOIVU*. Nappaa villi otus niityn puskista ja kerro siitä professorille. Palkkioksi saat 5 PYYDYSPALLOA lisää, ja tehtäväteksti katoaa (`game.reported`).
 - Professori antaa valita yhden kolmesta aloitusotuksesta (`STARTERS` tiedostossa `js/overworld.js`). Valikossa näkyy otuksen kuva, nimi ja tyyppi:
   - **DETER** (RUOHO) → **DETEREM** → **DEMEDER**
   - **HEPHIG** (TULI) → **HESTOS** → **HEPHISTOS**
@@ -38,6 +39,7 @@ Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siel
 - TULI-tyyppiä ovat otukset, joilla on `fire: true` tai jokin tuliliike (FIRE SPIN, FLAMETHROWER, FLAME TORNADO, FIRE PUNCH, FLAME SPIN), `isFireType` tiedostossa `js/battle.js`.
 - Ennen kuin saat aloitusotuksen laboratoriosta, puskista ei hyppää mitään.
 - Taistelun tausta niityllä on syksyisen oranssi (`BATTLE_BG.meadow`).
+- Niityllä kasvaa 7 **isoa oranssia puuta** satunnaisissa paikoissa (`sprites/big_tree_olympos.png`, `bigTrees` ja `bigTreesFor` tiedostossa `js/overworld.js`). Paikat arvotaan jokaiselle pelille erikseen, mutta ne pysyvät samoina saman pelin sisällä. Puiden alta voi kävellä, ja puu muuttuu läpikuultavaksi, kun seisot sen alla.
 
 Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
 
