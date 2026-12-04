@@ -1,6 +1,7 @@
 // ---------- Species, moves ----------
 // the bush creatures of the OLYMPOS meadow: evolve at 7 and 13 (see olymposMon below)
 const WILD_OLYMPOS = { evolveAt: [7, 13], coins: [20, 35, 60], catchRate: [0.7, 0.45, 0.3] };
+const WILD_SLUGS = { evolveAt: [16], coins: [30, 70], catchRate: [0.5, 0.25] };   // APOSLLUG -> APPOLASUG
 const SPECIES = {
   amperite: {
     name: 'AMPERITE',
@@ -433,7 +434,15 @@ const SPECIES = {
   wormoll: olymposMon('WORMOLL', 'wormoll', { hp: 40, atk: 40, def: 35, spa: 35, spd: 35, spe: 45 }, ['tackle', 'stickyweb'], 1, 'cadoom', WILD_OLYMPOS),
   cadoom: olymposMon('CADOOM', 'cadoom', { hp: 50, atk: 45, def: 80, spa: 40, spd: 60, spe: 30 }, ['ironhead', 'tackle', 'stickyweb'], 2, 'beares', WILD_OLYMPOS),
   beares: olymposMon('BEARES', 'beares', { hp: 70, atk: 60, def: 60, spa: 90, spd: 75, spe: 85 }, ['bugbuzz', 'airslash', 'fairywind', 'tackle'], 3, null, WILD_OLYMPOS),
+  // sun slugs of the OLYMPOS meadow (fire type): APOSLLUG -> APPOLASUG at level 16, which learns FLAME SPIN
+  aposllug: olymposMon('APOSLLUG', 'aposllug', { hp: 50, atk: 45, def: 50, spa: 60, spd: 55, spe: 40 }, ['energypulse', 'sunpower', 'slimepulse'], 1, 'appolasug', WILD_SLUGS),
+  appolasug: olymposMon('APPOLASUG', 'appolasug', { hp: 75, atk: 65, def: 75, spa: 95, spd: 80, spe: 60 }, ['flamespin', 'energypulse', 'sunpower', 'slimepulse'], 2, null, WILD_SLUGS),
 };
+SPECIES.aposllug.fire = SPECIES.appolasug.fire = true;
+
+// fire type: the creature gets stronger in the sun (SUN POWER): 1.5x attack and defence
+const FIRE_MOVES = ['firespin', 'flamethrower', 'flametornado', 'firepunch', 'flamespin'];
+const isFireType = m => { const sp = SPECIES[m.species] || {}; return sp.fire !== undefined ? sp.fire : (sp.moves || []).some(id => FIRE_MOVES.includes(id)); };
 
 // a LEGENDS OLYMPOS creature: a starter line from the LABORATORIO, or (with wild) a bush creature of the meadow
 // wild: { evolveAt: [first, second], coins, catchRate }; without it the creature is a starter from the LABORATORIO
@@ -479,6 +488,11 @@ const MOVES = {
   hayhide: { id: 'hayhide', name: 'HAY HIDE', power: 0, powerText: '-', acc: 100, pp: 10, special: true, evade: 1, anim: 'hayhide' },
   // corn creatures
   energyball: { id: 'energyball', name: 'ENERGY BALL', power: 90, acc: 100, pp: 10, special: true, anim: 'energyball' },
+  // APOSLLUG / APPOLASUG (LEGENDS OLYMPOS)
+  energypulse: { id: 'energypulse', name: 'ENERGY PULSE', power: 80, acc: 100, pp: 15, special: true, anim: 'energyball' },
+  sunpower: { id: 'sunpower', name: 'SUN POWER', power: 0, powerText: '-', acc: 100, pp: 5, special: true, sun: 5, anim: 'sun' },   // sunny for 5 turns: fire types 1.5x attack and defence
+  slimepulse: { id: 'slimepulse', name: 'SLIME PULSE', power: 70, acc: 100, pp: 15, special: true, poison: 0.2, anim: 'acidpulse' },
+  flamespin: { id: 'flamespin', name: 'FLAME SPIN', power: 90, acc: 95, pp: 10, special: true, burn: 0.2, anim: 'firespin' },
   corngun: { id: 'corngun', name: 'CORN GUN', power: 85, acc: 95, pp: 15, special: false, flinch: 0.2, anim: 'corngun' },
   // EYEBALDON: a piercing stare that can freeze the target in place
   staringeye: { id: 'staringeye', name: 'STARING EYE', power: 85, acc: 100, pp: 10, special: true, paralyze: 0.3, anim: 'staringeye' },
@@ -595,8 +609,9 @@ function healParty() {
 
 function calcDamage(att, def, move) {
   // burn halves physical attacks; BABYDOLL EYES / CHARM lower them (atkStage -1..-3)
-  const A = move.special ? att.spa : att.atk * (att.status === 'brn' ? 0.5 : 1) * 2 / (2 - (att.atkStage || 0));
-  const D = (move.special ? def.spd : def.def) * (2 + Math.max(0, def.defStage || 0)) / 2;   // GRAVE SHIELD raises defStage 0..3
+  const sun = battle.weather === 'sun';   // SUN POWER: fire types attack and defend 1.5x
+  const A = (move.special ? att.spa : att.atk * (att.status === 'brn' ? 0.5 : 1) * 2 / (2 - (att.atkStage || 0))) * (sun && isFireType(att) ? 1.5 : 1);
+  const D = (move.special ? def.spd : def.def) * (2 + Math.max(0, def.defStage || 0)) / 2 * (sun && isFireType(def) ? 1.5 : 1);   // GRAVE SHIELD raises defStage 0..3
   let dmg = Math.floor(Math.floor(Math.floor(2 * att.level / 5 + 2) * movePower(move, att, def) * A / D) / 50) + 2;
   const crit = Math.random() < (move.highCrit ? 1 / 8 : 1 / 16);   // PSYCHO CUT crits twice as often
   if (crit) dmg = Math.floor(dmg * 1.5);
@@ -636,6 +651,7 @@ const speedOf =m => m.spe * (m.status === 'par' ? 0.5 : 1) * 2 / (2 - (m.speStag
 // battle background colours per map
 const BATTLE_BG = {
   forest: { sky: '#e4f2d0', far: '#b2dc98', near: '#95ca7c', ground: '#bfe39a', speck: '#a9d684', platDark: '#7fb85a', plat: '#98cf6c' },
+  meadow: { sky: '#fcecd2', far: '#f0c050', near: '#e07a2c', ground: '#f2b468', speck: '#e0964a', platDark: '#c46a24', plat: '#e08a3a' },   // OLYMPOKSEN NIITTY: autumn, orange grass and yellow / orange trees
   temple: { sky: '#d8b0e4', far: '#a878c0', near: '#8752b4', ground: '#c89ad8', speck: '#b48ad4', platDark: '#6a3a94', plat: '#a47cc0', glow: true },
   snow: { sky: '#e8f0fa', far: '#c8d8ea', near: '#a8c0d8', ground: '#f4f8fc', speck: '#d4e0ee', platDark: '#b8c8dc', plat: '#dfeaf5' },
   sea: { sky: '#d6efff', far: '#a6d6f2', near: '#86c4ec', ground: '#62b2e8', speck: '#8ccaf2', platDark: '#cbaa5e', plat: '#f2db9a' },
@@ -691,6 +707,7 @@ const battle = {
     this.showFoeInfo = false; this.showMeInfo = false;
     this.fx = []; this.glints = []; this.bolt = null; this.ball = null; this.menu = null; this.result = null;
     this.shake = this.flash = this.dark = 0;
+    this.weather = null; this.weatherTurns = 0;   // 'sun' after SUN POWER
     this.runAttempts = 0;
     this.runner = new Runner();
     this.runner.run(this.main());
@@ -881,6 +898,7 @@ const battle = {
   *endOfTurn() {
     const bs = this.bossState;   // the stunned boss slowly comes round
     if (bs && bs.stunned > 0 && --bs.stunned === 0 && this.foe.hp > 0) yield* textBox.say(`${this.foe.name} toipui pyörtymisestä!`);
+    if (this.weather === 'sun' && --this.weatherTurns <= 0) { this.weather = null; yield* textBox.say('Aurinko lakkasi paistamasta.'); }
     for (const mine of [true, false]) {
       const m = mine ? this.me : this.foe, v = mine ? this.meV : this.foeV;
       const name = mine ? m.name : this.foeName(m);
@@ -1204,6 +1222,16 @@ const battle = {
       else {
         def.speStage = (def.speStage || 0) - 1;
         yield* textBox.say(`${target} tarttui verkkoon! Sen nopeus laski!`);
+      }
+      textBox.hide();
+      return;
+    }
+    if (move.sun) {   // SUN POWER: no damage, the sun shines brightly for a few turns (fire types 1.5x attack and defence)
+      yield* this.animSun(av);
+      if (this.weather === 'sun') yield* textBox.say('Mutta aurinko paistaa jo!');
+      else {
+        this.weather = 'sun'; this.weatherTurns = move.sun;
+        yield* textBox.say('Aurinko alkoi paistaa kirkkaasti! TULI-otusten hyökkäys ja puolustus vahvistuivat!');
       }
       textBox.hide();
       return;
@@ -1575,6 +1603,33 @@ const battle = {
   },
 
   // HAY HIDE: a whirl of hay straws spins round the user and it fades in and out of sight
+  // SUN POWER: the sky turns golden and sun rays slant down over the field
+  *animSun(av) {
+    av.pose = 'attack';
+    this.tintRGB = '255,200,60';
+    for (let i = 0; i < 48; i++) {
+      this.tint = 0.4 * Math.sin(Math.min(1, i / 40) * Math.PI);
+      this.parts = [];
+      for (let n = 0; n < 14; n++) {
+        const x = ((n * 37 + i * 3) % (W + 40)) - 20, y0 = ((n * 23 + i * 5) % 90) - 10;
+        for (let s = 0; s < 6; s++) this.parts.push({ x: x - s * 2, y: y0 + s * 3, c: s < 2 ? '#ffffff' : '#ffe070', s: 1 });
+      }
+      yield;
+    }
+    this.tint = 0; this.tintRGB = null; this.parts = null;
+    av.pose = 'idle';
+  },
+
+  // while it is sunny: a warm glow and a small spinning sun in the corner
+  drawSun() {
+    ctx.fillStyle = 'rgba(255,210,80,0.13)'; ctx.fillRect(-4, -4, W + 8, H + 8);
+    const cx = W - 10, cy = 9, a0 = game.t / 20;
+    ctx.fillStyle = '#ffb020';
+    for (let n = 0; n < 8; n++) { const a = a0 + n * Math.PI / 4; ctx.fillRect(Math.round(cx + Math.cos(a) * 7), Math.round(cy + Math.sin(a) * 7), 2, 2); }
+    ctx.fillStyle = '#ffe040'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff8c0'; ctx.fillRect(cx - 2, cy - 2, 2, 2);
+  },
+
   *animHayHide(av) {
     av.pose = 'attack';
     const cx = av.x + 32, cy = av.y + 36;
@@ -2649,6 +2704,7 @@ const battle = {
     this.drawBackground();
     if (this.dark > 0) { ctx.fillStyle = `rgba(16,16,48,${this.dark})`; ctx.fillRect(-4, -4, W + 8, H + 8); }
     if (this.tint > 0) { ctx.fillStyle = `rgba(${this.tintRGB || '150,30,0'},${this.tint})`; ctx.fillRect(-4, -4, W + 8, H + 8); }
+    if (this.weather === 'sun') this.drawSun();
     if (this.trainer.show) ctx.drawImage(game.world === 'olympos' ? IMG.trainerBackOlympos : IMG.trainerBack, 0, 0, 32, 32, this.trainer.x, 48, 64, 64);
     this.drawMoi(this.foeV, true);
     this.drawMoi(this.meV, false);

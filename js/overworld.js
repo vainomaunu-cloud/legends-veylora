@@ -409,6 +409,8 @@ const MAPS = {
       { species: 'wormoll', chance: 0.15 },
       { species: 'cadoom', chance: 0.06 },
       { species: 'beares', chance: 0.03 },
+      { species: 'aposllug', chance: 0.05 },
+      { species: 'appolasug', chance: 0.015 },
     ],
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',

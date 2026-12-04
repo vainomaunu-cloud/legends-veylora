@@ -140,7 +140,7 @@ for (const k of ['psistiel', 'algish', 'serpenalge', 'moonorg', 'binchulin', 'ov
 
 // LEGENDS OLYMPOS starters (48x48): clean copies of your "<name> olympos.png" drawings + frames, normal and shiny,
 // all in sprites/: <name>.png, <name>_blink.png ... and shiny_<name>.png, shiny_<name>_blink.png ...
-const OLYMPOS_MONS = ['deter', 'deterem', 'demeder', 'hephig', 'hestos', 'hephistos', 'poscher', 'podoscher', 'poseigon', 'wormoll', 'cadoom', 'beares'];
+const OLYMPOS_MONS = ['deter', 'deterem', 'demeder', 'hephig', 'hestos', 'hephistos', 'poscher', 'podoscher', 'poseigon', 'wormoll', 'cadoom', 'beares', 'aposllug', 'appolasug'];
 for (const k of OLYMPOS_MONS) {
   for (const pre of ['', 'shiny_']) {
     SPRITES[pre + k] = `sprites/${pre}${k}.png`;

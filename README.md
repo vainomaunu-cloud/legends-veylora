@@ -30,7 +30,14 @@ Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siel
 - Niityn puskista hyppää OLYMPOKSEN otuksia (tasot 2-8, `WILD_LEVELS.meadow`): **WORMOLL** (yleinen), **CADOOM** (harvinaisempi) ja **BEARES** (harvinainen).
 - Ne ovat yksi kehityssarja: **WORMOLL** → **CADOOM** tasolla **7** → **BEARES** tasolla **13** (`WILD_OLYMPOS` tiedostossa `js/battle.js`).
 - Kaikilla on kiiltävät muodot (sinun piirustuksesi), ja villi otus on kiiltävä samalla todennäköisyydellä kuin VEYLORASSA.
+- Puskista voi löytää myös auringon etanat **APOSLLUG** (harvinainen) ja **APPOLASUG** (hyvin harvinainen). Ne ovat TULI-tyyppiä. APOSLLUG kehittyy APPOLASUGIKSI **tasolla 16** (`WILD_SLUGS`), ja kehittyessään se oppii **FLAME SPINin**.
+  - **ENERGY PULSE**: energia-aalto (voima 80).
+  - **SUN POWER**: ei vahinkoa. Aurinko paistaa 5 vuoroa, ja silloin TULI-otusten hyökkäys ja puolustus ovat 1,5-kertaiset (myös vastustajan). Taistelussa näkyy lämmin hehku ja nurkassa pyörivä aurinko.
+  - **SLIME PULSE**: limainen aalto (voima 70), voi myrkyttää.
+  - **FLAME SPIN**: liekkipyörre (voima 90), voi polttaa.
+- TULI-tyyppiä ovat otukset, joilla on `fire: true` tai jokin tuliliike (FIRE SPIN, FLAMETHROWER, FLAME TORNADO, FIRE PUNCH, FLAME SPIN), `isFireType` tiedostossa `js/battle.js`.
 - Ennen kuin saat aloitusotuksen laboratoriosta, puskista ei hyppää mitään.
+- Taistelun tausta niityllä on syksyisen oranssi (`BATTLE_BG.meadow`).
 
 Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
 
