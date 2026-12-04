@@ -88,7 +88,10 @@ const SPRITES = {
   tilesLab: 'sprites/tiles_lab.png',      // LABORATORIO inside tiles (floor, mat, plant, machines, whiteboard, walls, table with a ball)
   trainerBack: 'sprites/trainer_back.png',// 32x32
   tiles: 'sprites/tiles.png',             // 16x16 tiles in one row
+  tilesOlympos: 'sprites/tiles_olympos.png',      // OLYMPOS meadow tiles: tiles.png with orange grass
+  centerOlympos: 'sprites/center_olympos.png',    // OLYMPOS HOITOLA: center.png with orange grass at its foot
   bushRustle: 'sprites/bush_rustle.png',  // 3 frames 16x16
+  bushRustleOlympos: 'sprites/bush_rustle_olympos.png',   // OLYMPOS: 3 frames each for yellow, red and orange bushes
   tilesHyujal: 'sprites/tiles_hyujal.png',        // HYUJAL METSÄ tiles (same order as tiles.png)
   bushRustleHyujal: 'sprites/bush_rustle_hyujal.png',
   tilesSnow: 'sprites/tiles_snow.png',            // SNOW MOUNTAIN tiles (same order as tiles.png)

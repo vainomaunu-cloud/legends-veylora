@@ -403,7 +403,7 @@ const MAPS = {
   // LEGENDS OLYMPOS: a different world with its own saves. You start here on a grassy meadow; nothing from VEYLORA is here.
   meadow: {
     name: 'OLYMPOKSEN NIITTY',
-    tiles: 'tiles', rustle: 'bushRustle', shade: '#2a6a30', music: 'overworld',
+    tiles: 'tilesOlympos', rustle: 'bushRustleOlympos', shade: '#8e1e1e', music: 'overworld', autumn: true,   // autumn: yellow, red and orange trees and bushes
     encounters: [],   // no creatures here yet: none of VEYLORA's creatures live in OLYMPOS
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -574,6 +574,8 @@ const TM_QUEST_COUNT = 5;
 const shopItem = key => (key === EMPTY_TM.key ? EMPTY_TM : ballType(key));
 const totalBalls = () => BALL_TYPES.reduce((n, b) => n + game[b.key], 0);
 const BUSH_FRONT = 10, TREE_A = 11, TREE_B = 12;
+const AUTUMN_TREE = 13, AUTUMN_BUSH = 16, AUTUMN_FRONT = 19;   // tiles_olympos.png: yellow, red, orange versions of each
+const autumnColor = (x, y) => (x * 7 + y * 13 + ((x * y) >> 1)) % 3;   // which of the three colours a tree / bush gets
 const SOLID = new Set(['T', 'S', 'H', 'D', 'M', '~', 'Q', 'R', 'A', 'E', 'K', 'O', 'Y', 'N', 'W', 'G', 'C', 'L', 'V']);
 const DIR_ROW = { down: 0, up: 1, left: 2, right: 3 };
 const WALK_SPEED = 1.5;        // pixels per frame (16 px tile = about 11 frames)
@@ -597,7 +599,7 @@ const MINI_COLORS_MAP = {
   temple: { '.': '#c89ad8', ',': '#c89ad8', '*': '#ff9cf2', '=': '#6a2a8e', 'X': '#6a2a8e', 'T': '#2e1248', 'A': '#8752b4', 'E': '#b48ad4', 'M': '#ff7ad8', 'S': '#5a3a78', 'W': '#c050f0' },
   space: { '.': '#4a4460', ',': '#4a4460', '*': '#38d8f0', '=': '#2a2440', 'T': '#0a0818', 'M': '#c050f0', 'S': '#7a7498', 'W': '#c050f0' },
   duo: { '.': '#7cd860', ',': '#7cd860', '*': '#7ad8ff', '=': '#e2c489', 'X': '#e2c489', 'T': '#0a0a26', 'B': '#3f9a44', 'M': '#c8a040', 'S': '#8a5a2c' },
-  meadow: { '.': '#86d85a', ',': '#86d85a', '*': '#a8e070', 'L': '#4a6a9a', 'J': '#4a6a9a' },
+  meadow: { '.': '#e89a3a', ',': '#e89a3a', '*': '#f7bd5e', 'T': '#8e1e1e', 'B': '#e8c020', 'L': '#4a6a9a', 'J': '#4a6a9a' },
   lab: { '.': '#e8eaf0', ',': '#e8eaf0', '=': '#4a78c8', 'X': '#4a78c8', 'T': '#2e3446', 'M': '#9aa4b8', 'S': '#ffffff', 'V': '#3f9a44', 'G': '#a06a3c' },
   grave: { '.': '#4e5e4a', ',': '#4e5e4a', '*': '#ffc040', '=': '#6e6458', 'X': '#6e6458', 'T': '#232a22', 'B': '#6a5e4e', 'M': '#ffc040', 'S': '#4a3a2a', 'G': '#8c8c98', 'Y': '#2c2c34', 'C': '#8e8e9a' },
 };
@@ -1332,11 +1334,12 @@ const overworld = {
           continue;
         }
         const rustle = ch === 'B' && this.rustles.find(r => r.x === tx && r.y === ty);
-        if (rustle) { drawFrame(IMG[m.rustle], Math.floor(rustle.t / 6) % 3, 16, 16, sx, sy); continue; }
+        if (rustle) { drawFrame(IMG[m.rustle], Math.floor(rustle.t / 6) % 3 + (m.autumn ? autumnColor(tx, ty) * 3 : 0), 16, 16, sx, sy); continue; }
         let idx = TILE_INDEX[ch];
         if (ch === '*') idx = 3 + (Math.floor(this.t / 40) % 2);
         if (ch === 'M') idx = 7 + (Math.floor((this.t + tx * 13) / 36) % 2);
         if (ch === 'X' && m.exitTile) idx = m.exitTile;
+        if (ch === 'B' && m.autumn) idx = AUTUMN_BUSH + autumnColor(tx, ty);
         if (ch === 'G') idx = 13 + (((tx >> 1) + (ty >> 1) + (tx * ty) % 3) % 2);   // HAUTAUSMAA: rounded gravestones and crosses mixed
         drawFrame(tiles, idx, 16, 16, sx, sy);
       }
@@ -1348,14 +1351,14 @@ const overworld = {
       if (ty < 0 || ty >= m.h) continue;
       for (const x of m.treeRows[ty]) {
         if (x - camX < -16 || x - camX > W) continue;
-        const v = ((x >> 3) * 7 + ty * 3) % 3 === 0 ? TREE_B : TREE_A;
+        const v = m.autumn ? AUTUMN_TREE + autumnColor(x >> 3, ty) : ((x >> 3) * 7 + ty * 3) % 3 === 0 ? TREE_B : TREE_A;
         drawFrame(tiles, v, 16, 16, x - camX, ty * TILE - TREE_LIFT - camY);
         if (this.birds && x % TILE === 0 && this.birds.has(`${x / TILE},${ty}`)) {   // HUMMIRD perched on the palm
           const bob = Math.floor((this.t + x) / 24) % 2;
           drawFrame(IMG.hummirdSmall, bob, 16, 16, x - camX + 1, ty * TILE - TREE_LIFT - camY - 9 - bob);
         }
       }
-      if (m.center && ty === m.center.y + 2) ctx.drawImage(IMG.center, m.center.x * TILE - camX, m.center.y * TILE - camY);
+      if (m.center && ty === m.center.y + 2) ctx.drawImage(game.world === 'olympos' ? IMG.centerOlympos : IMG.center, m.center.x * TILE - camX, m.center.y * TILE - camY);
       if (m.kiosk && ty === m.kiosk.y + 1) ctx.drawImage(IMG.kiosk, m.kiosk.x * TILE - camX, m.kiosk.y * TILE - camY);
       if (m.wormhole && ty === m.wormhole.y + 1) {   // swirling portal; spins faster once it is open
         const open = m.id !== 'temple' || game.shardsGiven;
@@ -1708,7 +1711,7 @@ const overworld = {
       ? [[p.tx, p.ty], [p.tx + DIRS[p.dir][0], p.ty]]
       : [[Math.floor((px + 8) / TILE), Math.floor((py + 8) / TILE)]];
     for (const [tx, ty] of cover) {
-      if (this.tileAt(tx, ty) === 'B') drawFrame(IMG[this.map.tiles], BUSH_FRONT, 16, 16, tx * TILE - camX, ty * TILE - camY);
+      if (this.tileAt(tx, ty) === 'B') drawFrame(IMG[this.map.tiles], this.map.autumn ? AUTUMN_FRONT + autumnColor(tx, ty) : BUSH_FRONT, 16, 16, tx * TILE - camX, ty * TILE - camY);
     }
   },
 };

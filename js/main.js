@@ -313,11 +313,11 @@ const title = {
 
   // LEGENDS OLYMPOS title: a grassy meadow under the sky (no VEYLORA creatures)
   drawMeadow() {
-    ctx.fillStyle = '#7cd860'; ctx.fillRect(0, 96, W, H - 96);
-    ctx.fillStyle = '#5fb848'; ctx.fillRect(0, 96, W, 3);
+    ctx.fillStyle = '#e89a3a'; ctx.fillRect(0, 96, W, H - 96);   // orange OLYMPOS grass
+    ctx.fillStyle = '#c4742a'; ctx.fillRect(0, 96, W, 3);
     for (let i = 0; i < 40; i++) {
       const x = (i * 53) % W, y = 102 + ((i * 29) % 56);
-      ctx.fillStyle = '#4f9a3c'; ctx.fillRect(x, y, 1, 3); ctx.fillRect(x + 2, y + 1, 1, 2);
+      ctx.fillStyle = '#b0641f'; ctx.fillRect(x, y, 1, 3); ctx.fillRect(x + 2, y + 1, 1, 2);
       if (i % 3 === 0) { ctx.fillStyle = ['#ffffff', '#f4df1a', '#ff8ac0'][i % 9 / 3 | 0]; ctx.fillRect(x + 5, y, 2, 2); }
     }
   },
