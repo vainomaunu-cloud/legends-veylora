@@ -6,7 +6,7 @@ Pieni vanhan ajan otuspeli. Kävelet metsässä, ja puskista voi hypätä villi 
 
 ## Versiot: LEGENDS VEYLORA ja LEGENDS OLYMPOS
 
-Kun peli avataan, valitaan ensin versio:
+Versio valitaan etusivulla (vainomaunu-cloud.github.io), jossa kummallakin on oma korttinsa. Peli lukee version osoitteesta: `legends-veylora/` avaa VEYLORAN ja `legends-veylora/?world=olympos` OLYMPOKSEN. Pelin sisällä ei enää ole versiovalintaa.
 
 - **LEGENDS VEYLORA**: tämä peli, kaikkine paikkoineen ja otuksineen.
 - **LEGENDS OLYMPOS**: oma maailmansa, jossa on samat säännöt ja tekniikat (taistelut, tallennus, reppu ja niin edelleen), mutta ei mitään VEYLORAN paikoista eikä otuksista. Aloitat ruohoiselta **OLYMPOKSEN NIITYLTÄ** ilman otuksia ja saat aloitusotuksen laboratoriosta.
@@ -51,7 +51,7 @@ Keskellä OLYMPOKSEN niittyä on oma **HOITOLA**, ja peli alkaa sen ovelta. Siel
 - Taistelun tausta niityllä on syksyisen oranssi (`BATTLE_BG.meadow`).
 - Niityllä kasvaa 7 **isoa oranssia puuta** satunnaisissa paikoissa (`sprites/big_tree_olympos.png`, `bigTrees` ja `bigTreesFor` tiedostossa `js/overworld.js`). Paikat arvotaan jokaiselle pelille erikseen, mutta ne pysyvät samoina saman pelin sisällä. Puiden alta voi kävellä, ja puu muuttuu läpikuultavaksi, kun seisot sen alla.
 
-Kummallakin versiolla on omat tallennuksensa. Valikosta pääsee B-napilla takaisin versiovalintaan.
+Kummallakin versiolla on omat tallennuksensa.
 
 ## Otukset
 

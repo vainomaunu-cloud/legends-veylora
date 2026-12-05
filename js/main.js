@@ -142,13 +142,6 @@ function startGame() {
 // 'delete' (are you sure?), 'naming' (the name dialog is open)
 const TITLE_PER_PAGE = 4;
 
-// a filled box with pixel-rounded corners (radius about 5)
-function pixelRound(x, y, w, h, color) {
-  const inset = [5, 3, 2, 1, 1];
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y + inset.length, w, h - inset.length * 2);
-  inset.forEach((d, i) => { ctx.fillRect(x + d, y + i, w - d * 2, 1); ctx.fillRect(x + d, y + h - 1 - i, w - d * 2, 1); });
-}
 const SLOT_OPTIONS = ['CONTINUE', 'RENAME', 'DELETE', 'BACK'];
 const shortDate = t => { const d = new Date(t); return `${d.getDate()}.${d.getMonth() + 1}. ${clockTime(t)}`; };
 
@@ -157,8 +150,13 @@ const title = {
   index: 0,          // main menu / slot menu / delete cursor
   pick: 0,           // selected game in the list
   games: [],
-  // first the version is chosen ('world' mode): LEGENDS VEYLORA or LEGENDS OLYMPOS, each with its own saved games
-  enter() { this.mode = 'world'; this.index = game.world === 'olympos' ? 1 : 0; this.pick = 0; this.games = []; },
+  // the version comes from the address: ?world=olympos opens LEGENDS OLYMPOS, otherwise LEGENDS VEYLORA
+  // (the versions are chosen on the front page, vainomaunu-cloud.github.io); each version has its own saved games
+  enter() {
+    const world = new URLSearchParams(location.search).get('world') === 'olympos' ? 'olympos' : 'veylora';
+    if (world === 'olympos') document.title = 'Legends Olympos';
+    this.chooseWorld(world);
+  },
   chooseWorld(world) {
     game.world = world;
     overworld.init();   // the start map of that world
@@ -177,15 +175,7 @@ const title = {
   update() {
     const m = this.mode, g = this.games[this.pick];
     if (m === 'naming') return;
-    if (m === 'world') {   // two cards side by side: left / right (up / down work too)
-      if (take('left')) this.index = 0;
-      if (take('right')) this.index = 1;
-      if (take('up') || take('down')) this.index ^= 1;
-      if (take('a')) this.chooseWorld(this.index === 1 ? 'olympos' : 'veylora');
-      return;
-    }
     if (m === 'main') {
-      if (take('b')) { this.enter(); return; }   // back to choosing the version
       if (!this.games.length) { if (take('a')) this.startNew(); return; }
       if (take('up') || take('down')) this.index ^= 1;
       if (take('a')) {
@@ -230,8 +220,7 @@ const title = {
   },
   draw() {
     // the title picture (96x48) at 3x: sky above it, centred so both side creatures show
-    if (this.mode === 'world') { this.drawWorldSelect(); return; }
-    const olympos = game.world === 'olympos' && this.mode !== 'world';
+    const olympos = game.world === 'olympos';
     ctx.fillStyle = '#aeecec';
     ctx.fillRect(0, 0, W, H);
     if (olympos) this.drawMeadow();
@@ -255,65 +244,6 @@ const title = {
       drawBox(W / 2 - 34, 122, 68, 17);
       drawTextCenter(ctx, document.body.classList.contains('touch') ? 'PRESS A' : 'PRESS Z', W / 2, 127);
     }
-  },
-
-  // choosing the version: two white cards on a dark background, LEGENDS VEYLORA (green) and LEGENDS OLYMPOS (gold)
-  drawWorldSelect() {
-    // dark background with a soft glow in the middle and a few faint stars
-    ctx.fillStyle = '#0e0e14'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(255,255,255,0.03)';
-    for (let r = 90; r > 20; r -= 14) ctx.fillRect(W / 2 - r * 1.3, H / 2 - r * 0.7, r * 2.6, r * 1.4);
-    for (let i = 0; i < 26; i++) {
-      const x = (i * 97 + 13) % W, y = (i * 53 + 7) % H;
-      ctx.fillStyle = (game.t + i * 17) % 120 < 60 ? '#3a3a4a' : '#2a2a36';
-      ctx.fillRect(x, y, 1, 1);
-    }
-    drawTextCenter(ctx, 'CHOOSE GAME', W / 2, 9, '#e6e9f2');
-
-    const cards = [
-      { x: 14, name: 'VEYLORA', color: '#4fd02a', dark: '#2a8a14', deco: 'grass' },
-      { x: 126, name: 'OLYMPOS', color: '#f2b818', dark: '#a87808', deco: 'columns' },
-    ];
-    cards.forEach((c, i) => {
-      const sel = i === this.index, w = 100, h = 108;
-      const y = 26 - (sel ? 3 : 0) + (sel ? Math.round(Math.sin(game.t / 20)) : 0);
-      // shadow, (coloured) border, white card with a light grey lower edge like a stack of paper
-      pixelRound(c.x + 3, y + 4, w, h, 'rgba(0,0,0,0.45)');
-      if (sel) pixelRound(c.x - 2, y - 2, w + 4, h + 4, c.color);
-      pixelRound(c.x, y, w, h, '#d8d8e0');
-      pixelRound(c.x, y, w, h - 4, '#ffffff');
-      ctx.fillStyle = '#eeeef4'; ctx.fillRect(c.x + 3, y + h - 12, w - 6, 6);
-      drawTextCenter(ctx, 'LEGENDS', c.x + w / 2 + 1, y + 18, c.dark, 2);
-      drawTextCenter(ctx, 'LEGENDS', c.x + w / 2, y + 17, c.color, 2);
-      drawTextCenter(ctx, c.name, c.x + w / 2 + 1, y + 42, c.dark, 2);
-      drawTextCenter(ctx, c.name, c.x + w / 2, y + 41, c.color, 2);
-      // a little picture at the bottom of the card
-      const by = y + h - 30;
-      if (c.deco === 'grass') {   // grass, bushes and flowers
-        ctx.fillStyle = '#7cd860'; ctx.fillRect(c.x + 10, by + 10, w - 20, 8);
-        ctx.fillStyle = '#5fb848'; ctx.fillRect(c.x + 10, by + 10, w - 20, 1);
-        for (const bx of [22, 42, 66]) {
-          ctx.fillStyle = '#2f8a3a'; ctx.fillRect(c.x + bx - 1, by + 3, 14, 8); ctx.fillRect(c.x + bx + 1, by + 1, 10, 2);
-          ctx.fillStyle = '#4fb04a'; ctx.fillRect(c.x + bx + 1, by + 3, 10, 5);
-        }
-        for (const [fx, fc] of [[34, '#ffffff'], [58, '#ff8ac0'], [82, '#f4df1a']]) { ctx.fillStyle = fc; ctx.fillRect(c.x + fx, by + 13, 2, 2); }
-      } else {   // a small Greek temple: roof, columns and steps in gold
-        const tx = c.x + w / 2 - 26;
-        ctx.fillStyle = c.color;
-        for (let k = 0; k < 6; k++) ctx.fillRect(tx + 26 - k * 4 - 2, by + k, k * 8 + 4, 1);   // roof
-        ctx.fillRect(tx - 2, by + 6, 56, 2);
-        for (let k = 0; k < 5; k++) ctx.fillRect(tx + 2 + k * 11, by + 8, 4, 9);              // columns
-        ctx.fillRect(tx - 2, by + 17, 56, 2); ctx.fillRect(tx - 4, by + 19, 60, 1);
-        ctx.fillStyle = c.dark;
-        for (let k = 0; k < 5; k++) ctx.fillRect(tx + 5 + k * 11, by + 8, 1, 9);
-      }
-      if (sel) {   // a small arrow under the chosen card
-        const ax = c.x + w / 2, ay = y + h + 7;
-        ctx.fillStyle = c.color;
-        for (let k = 0; k < 4; k++) ctx.fillRect(ax - k, ay + k, k * 2 + 1, 1);
-      }
-    });
-    if (Math.floor(game.t / 30) % 2 === 0) drawTextCenter(ctx, document.body.classList.contains('touch') ? 'ARROWS AND A' : 'ARROWS AND Z', W / 2, H - 9, '#8890a0');
   },
 
   // LEGENDS OLYMPOS title: a grassy meadow under the sky (no VEYLORA creatures)
